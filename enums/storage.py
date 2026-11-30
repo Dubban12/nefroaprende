@@ -1,5 +1,3 @@
-"""Carpetas permitidas dentro del bucket de Supabase Storage."""
-
 from enum import Enum
 
 

@@ -1,8 +1,3 @@
-"""Modelos SQLModel (tablas) y esquemas de entrada/salida.
-
-Importar este paquete registra todas las tablas en SQLModel.metadata.
-"""
-
 from models.clinical_case import (
     CaseStage,
     CaseStageBase,

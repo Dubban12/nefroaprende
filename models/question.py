@@ -1,5 +1,3 @@
-"""Módulo Practicante: banco colaborativo de preguntas (enunciado, opciones, respuesta y explicación)."""
-
 from datetime import datetime
 
 from sqlmodel import Field, SQLModel
@@ -34,7 +32,7 @@ class Question(QuestionBase, table=True):
 
 
 class QuestionCreate(QuestionBase):
-    """Los aportes de usuarios siempre van al set colaborativo."""
+    pass
 
 
 class QuestionUpdate(SQLModel):
@@ -56,8 +54,6 @@ class QuestionRead(QuestionBase):
 
 
 class QuestionPublic(SQLModel):
-    """Versión sin respuesta correcta (para mostrar en quizzes)."""
-
     id: int
     statement: str
     options: list[tuple[str, str]]

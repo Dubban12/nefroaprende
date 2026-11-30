@@ -1,5 +1,3 @@
-"""Esquemas para evaluar respuestas (quizzes y casos clínicos) en el servidor."""
-
 from pydantic import BaseModel, Field
 
 from enums import OptionLetter

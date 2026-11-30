@@ -1,5 +1,3 @@
-"""Enums del Módulo Practicante (casos clínicos y banco de preguntas)."""
-
 from enum import Enum
 
 
@@ -30,8 +28,6 @@ class CaseFocus(str, Enum):
 
 
 class StageType(str, Enum):
-    """Etapas por las que avanza un caso clínico."""
-
     PRESENTATION = "presentacion"
     HISTORY = "anamnesis"
     LABS = "laboratorio"
@@ -52,8 +48,6 @@ class StageType(str, Enum):
 
 
 class QuizSet(str, Enum):
-    """Sets del banco de preguntas. Los usuarios aportan al set colaborativo."""
-
     PRE_ACUTE = "pretest_agudo"
     POST_ACUTE = "postest_agudo"
     PRE_CHRONIC = "pretest_cronico"
@@ -76,14 +70,12 @@ class QuizSet(str, Enum):
 
     @property
     def topic(self) -> str | None:
-        """'agudo' o 'cronico' (None para el set colaborativo)."""
         if self is QuizSet.COLLABORATIVE:
             return None
         return self.value.split("_", 1)[1]
 
     @property
     def pair(self) -> "QuizSet | None":
-        """Set equivalente (pretest <-> postest) para comparar resultados."""
         pairs = {
             QuizSet.PRE_ACUTE: QuizSet.POST_ACUTE,
             QuizSet.POST_ACUTE: QuizSet.PRE_ACUTE,

@@ -1,11 +1,7 @@
-"""Enums del Módulo Paciente (bitácora de alimentación para consulta)."""
-
 from enum import Enum
 
 
 class NoteStatus(str, Enum):
-    """Estado de la nota: ¿ya se revisó en la cita?"""
-
     PENDING = "pendiente"
     RESOLVED = "resuelta"
 
@@ -15,8 +11,6 @@ class NoteStatus(str, Enum):
 
 
 class FoodContext(str, Enum):
-    """Momento o contexto alimentario de la duda."""
-
     BREAKFAST = "desayuno"
     LUNCH = "almuerzo"
     DINNER = "cena"

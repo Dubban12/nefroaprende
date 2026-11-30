@@ -1,9 +1,3 @@
-"""Conexión y sesión de base de datos (SQLModel).
-
-- Producción: PostgreSQL en Neon, leído de DATABASE_URL (.env / variables de Vercel).
-- Desarrollo sin DATABASE_URL: SQLite local (nefroaprende.db) para poder probar de inmediato.
-"""
-
 import logging
 import os
 from pathlib import Path
@@ -22,7 +16,6 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 def _database_url() -> str:
     url = os.getenv("DATABASE_URL", "").strip()
     if url:
-        # Neon/Heroku a veces entregan "postgres://", SQLAlchemy necesita "postgresql://"
         if url.startswith("postgres://"):
             url = "postgresql://" + url[len("postgres://") :]
         return url
@@ -49,15 +42,10 @@ _initialized = False
 
 
 def init_db() -> None:
-    """Crea las tablas y carga los datos base una sola vez por proceso.
-
-    Se llama desde el lifespan de main.py (y como respaldo en la primera sesión,
-    útil en entornos serverless).
-    """
     global _initialized
     if _initialized:
         return
-    import models  # noqa: F401  (registra las tablas en SQLModel.metadata)
+    import models
     from data.db.seed import seed_database
 
     SQLModel.metadata.create_all(engine)
