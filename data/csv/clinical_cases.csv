@@ -1,0 +1,3 @@
+key,title,summary,patient_profile,difficulty,focus
+ntia_amoxicilina,Fiebre y exantema tras un antibiótico,"Paciente con lesión renal aguda que inicia días después de un tratamiento antibiótico. Analiza la historia, interpreta los estudios y decide el manejo.","Mujer de 45 años, previamente sana, con 10 días de amoxicilina por sinusitis.",intermedio,agudo
+ntic_aines,Dos años de antiinflamatorios,Paciente con deterioro renal progresivo y uso prolongado de AINEs. Reconoce la cronicidad y decide la prevención secundaria y el seguimiento.,Hombre de 60 años con artrosis de rodilla que toma AINEs a diario desde hace 2 años.,avanzado,cronico
