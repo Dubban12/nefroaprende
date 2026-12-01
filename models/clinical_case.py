@@ -1,5 +1,3 @@
-"""Módulo Practicante: casos clínicos simulados por etapas con opciones de decisión."""
-
 from sqlmodel import Field, Relationship, SQLModel
 
 from enums import CaseFocus, Difficulty, OptionLetter, StageType
@@ -52,8 +50,6 @@ class CaseStageRead(CaseStageBase):
 
 
 class CaseStagePublic(SQLModel):
-    """Etapa sin respuesta correcta ni explicación (la evaluación ocurre en el servidor)."""
-
     id: int
     position: int
     stage_type: StageType

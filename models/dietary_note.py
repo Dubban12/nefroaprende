@@ -1,8 +1,3 @@
-"""Módulo Paciente (ya diagnosticado): bitácora de dudas alimentarias para la consulta.
-
-Enfoque educativo y de organización: no se guardan diagnósticos ni dietas clínicas.
-"""
-
 from datetime import datetime
 
 from sqlmodel import Field, SQLModel
@@ -35,12 +30,10 @@ class DietaryNote(DietaryNoteBase, table=True):
 
 
 class DietaryNoteCreate(DietaryNoteBase):
-    """Datos para crear una nota."""
+    pass
 
 
 class DietaryNoteUpdate(SQLModel):
-    """Actualización parcial: editar texto o marcar si ya se revisó en la cita."""
-
     topic_or_food: str | None = Field(default=None, min_length=2, max_length=120)
     food_context: FoodContext | None = None
     question_for_appointment: str | None = Field(default=None, min_length=3, max_length=500)
