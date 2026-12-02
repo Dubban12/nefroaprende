@@ -1,0 +1,16 @@
+<div class="modal" id="confirm-modal" aria-hidden="true">
+  <div class="modal-background" data-modal-close></div>
+  <div class="modal-card glass-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <section class="modal-card-body has-text-centered">
+      <img src="{{ mascot('kidney_surprised') }}" alt="" class="modal-mascot">
+      <h2 class="title is-5" id="confirm-title">{{ _("¿Seguro que quieres eliminarlo?") }}</h2>
+      <p class="mb-5" data-confirm-text>{{ _("Esta acción no se puede deshacer.") }}</p>
+      <div class="buttons is-centered">
+        <button type="button" class="button is-light is-rounded" data-modal-close>{{ _("Cancelar") }}</button>
+        <button type="button" class="button is-danger is-rounded" data-confirm-accept>
+          <span class="icon"><i class="fa-solid fa-trash" aria-hidden="true"></i></span><span>{{ _("Sí, eliminar") }}</span>
+        </button>
+      </div>
+    </section>
+  </div>
+</div>

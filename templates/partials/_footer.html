@@ -1,0 +1,17 @@
+<footer class="nf-footer">
+  <div class="container px-4">
+    <div class="columns is-vcentered">
+      <div class="column is-7">
+        <p class="footer-brand"><img src="{{ mascot('kidney_love') }}" alt="" width="36" height="42"> Nefro<strong>Aprende</strong></p>
+        <p class="is-size-7 footer-disclaimer"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ _(DISCLAIMER) }} {{ _("Ante una urgencia, acude al servicio de salud más cercano.") }}</p>
+      </div>
+      <div class="column is-5">
+        <div class="footer-links">
+          {% for item in NAV_ITEMS %}<a href="{{ item.href }}">{{ _(item.label) }}</a>{% endfor %}
+          <a href="/docs">{{ _("API") }}</a>
+        </div>
+        <p class="is-size-7 has-text-right-tablet mt-2">{{ _("Proyecto COIL ·") }} {{ current_year() }}</p>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,28 @@
+<nav class="navbar nf-navbar is-fixed-top" role="navigation" aria-label="{{ _("Navegación principal") }}">
+  <div class="container">
+    <div class="navbar-brand">
+      <a class="navbar-item brand" href="/">
+        <img src="{{ mascot('kidney_wave') }}" alt="" width="34" height="40" class="brand-logo">
+        <span class="brand-name">Nefro<strong>Aprende</strong></span>
+      </a>
+      <a role="button" class="navbar-burger" aria-label="{{ _("Abrir menú") }}" aria-expanded="false" data-target="nf-menu">
+        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+      </a>
+    </div>
+    <div id="nf-menu" class="navbar-menu">
+      <div class="navbar-end">
+        {% for item in NAV_ITEMS %}
+          <a class="navbar-item nav-link {% if active == item.key %}is-active{% endif %}" href="{{ item.href }}" {% if active == item.key %}aria-current="page"{% endif %}>
+            <span class="icon"><i class="fa-solid {{ item.icon }}" aria-hidden="true"></i></span>
+            <span>{{ _(item.label) }}</span>
+          </a>
+        {% endfor %}
+        <div class="navbar-item lang-switch" role="group" aria-label="{{ _("Cambiar idioma") }}">
+          {% for code in LANGS %}
+            <a class="lang-link{% if current_lang() == code %} is-active{% endif %}" href="?lang={{ code }}" hreflang="{{ code }}" lang="{{ code }}"{% if current_lang() == code %} aria-current="true"{% endif %}>{{ code|upper }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
