@@ -1,0 +1,43 @@
+{% import "macros/ui.html" as ui %}
+<!DOCTYPE html>
+<html lang="{{ current_lang() }}" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F3D63">
+  <meta name="description" content="{% block description %}NefroAprende: espacio educativo sobre nefritis intersticial para pacientes diagnosticados y practicantes de medicina.{% endblock %}">
+  <title>{% block title %}{{ PROJECT_NAME }}{% endblock %} · {{ PROJECT_NAME }}</title>
+  <link rel="icon" type="image/webp" href="{{ mascot('kidney_wave') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="{{ static('css/styles.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="theme-{{ module|default('info') }}{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#contenido">{{ _("Saltar al contenido") }}</a>
+  <div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  {% include "partials/_navbar.html" %}
+
+  <main id="contenido" class="site-main">
+    {% if flash %}
+      <div class="container px-4 flash-wrap">
+        <div class="notification is-{{ flash[0] }} is-light glass-notification" role="status">
+          <button class="delete" type="button" aria-label="{{ _("Cerrar") }}"></button>
+          {{ _(flash[1]) }}
+        </div>
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/_footer.html" %}
+  {% include "partials/_confirm_modal.html" %}
+
+  <script src="{{ static('js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
