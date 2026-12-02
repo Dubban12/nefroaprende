@@ -1,9 +1,10 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, File, HTTPException, UploadFile, status
 
 from data.db import SessionDep
 from data.db.operations import dietary_notes as ops
 from data.db.operations.errors import NotFoundError
-from enums import NoteStatus
+from data.storage import StorageError, upload_image
+from enums import NoteStatus, UploadFolder
 from models import Confirmation, DietaryNoteCreate, DietaryNoteRead, DietaryNoteUpdate
 from routers.deps import OwnerDep, to_http
 
@@ -48,3 +49,16 @@ def delete_note(note_id: int, session: SessionDep, owner: OwnerDep):
     except NotFoundError as exc:
         raise to_http(exc) from exc
     return {"message": "Nota eliminada", "data": deleted}
+
+
+@router.post("/{note_id}/image", response_model=Confirmation[DietaryNoteRead])
+async def upload_note_image(note_id: int, session: SessionDep, owner: OwnerDep, image: UploadFile = File(...)):
+    try:
+        ops.get_note(session, note_id, owner)
+        url = await upload_image(image, UploadFolder.FOOD_LABELS)
+        updated = ops.set_image(session, note_id, url, owner)
+    except NotFoundError as exc:
+        raise to_http(exc) from exc
+    except StorageError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"message": "Imagen adjuntada", "data": updated}
