@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "paciente" %}
+{% set editing = note is not none %}
+{% block title %}{{ _("Editar nota") if editing else _("Nueva nota") }}{% endblock %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container form-container">
+    <nav class="breadcrumb is-small" aria-label="breadcrumbs">
+      <ul><li><a href="/paciente">{{ _("Módulo Paciente") }}</a></li><li><a href="/paciente/notas">{{ _("Mi bitácora") }}</a></li><li class="is-active"><a aria-current="page">{{ _("Editar") if editing else _("Nueva nota") }}</a></li></ul>
+    </nav>
+
+    <div class="glass-card form-card">
+      <div class="form-head">
+        {{ ui.renito("dr_wink" if editing else "dr_happy", "", "form-mascot", lazy=False) }}
+        <div>
+          <p class="eyebrow">{{ _("Bitácora para consulta") }}</p>
+          <h1 class="title is-3">{{ _("Editar nota") if editing else _("¿Qué quieres preguntar en tu cita?") }}</h1>
+          <p class="muted">{{ _("Actualiza tu duda o guarda la orientación que recibiste.") if editing else _("Escribe el alimento o situación y la pregunta concreta para tu nefrólogo o nutricionista.") }}</p>
+        </div>
+      </div>
+
+      {% if errors %}
+        <div class="notification is-danger is-light"><i class="fa-solid fa-circle-exclamation"></i> {{ _("Revisa los campos marcados.") }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ '/paciente/notas/' ~ note.id ~ '/editar' if editing else '/paciente/notas' }}" enctype="multipart/form-data" novalidate>
+        <div class="columns">
+          <div class="column is-7">
+            <div class="field">
+              <label class="label" for="topic_or_food">{{ _("Alimento, bebida, producto o situación *") }}</label>
+              <div class="control has-icons-left">
+                <input class="input is-rounded {{ 'is-danger' if errors.topic_or_food }}" id="topic_or_food" name="topic_or_food" maxlength="120" required
+                       placeholder="{{ _("Ej.: Jugo de naranja en el desayuno") }}" value="{{ values.get('topic_or_food') or '' }}">
+                <span class="icon is-left"><i class="fa-solid fa-apple-whole"></i></span>
+              </div>
+              {{ ui.field_error(errors, "topic_or_food") }}
+            </div>
+          </div>
+          <div class="column is-5">
+            <div class="field">
+              <label class="label" for="food_context">{{ _("Momento o contexto") }}</label>
+              <div class="control has-icons-left">
+                <div class="select is-rounded is-fullwidth">
+                  <select id="food_context" name="food_context">
+                    {% set current_ctx = values.get('food_context') or 'otro' %}
+                    {% for ctx in FoodContext %}
+                      <option value="{{ ctx.value }}" {% if ctx == current_ctx %}selected{% endif %}>{{ _(ctx.label) }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <span class="icon is-left"><i class="fa-solid fa-utensils"></i></span>
+              </div>
+              {{ ui.field_error(errors, "food_context") }}
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="question_for_appointment">{{ _("Mi pregunta para la cita *") }}</label>
+          <div class="control">
+            <textarea class="textarea {{ 'is-danger' if errors.question_for_appointment }}" id="question_for_appointment" name="question_for_appointment" rows="3" maxlength="500" required data-counter
+                      placeholder="{{ _("Ej.: ¿Puedo tomar jugo de naranja con mis últimos valores de potasio?") }}">{{ values.get('question_for_appointment') or '' }}</textarea>
+          </div>
+          {{ ui.field_error(errors, "question_for_appointment") }}
+        </div>
+
+        <div class="field">
+          <label class="label" for="personal_note">{{ _("Mi observación personal") }} <span class="muted">{{ _("(opcional)") }}</span></label>
+          <div class="control">
+            <textarea class="textarea" id="personal_note" name="personal_note" rows="2" maxlength="1000" data-counter
+                      placeholder="{{ _("Ej.: Lo tomo casi todos los días; noté que me da más sed.") }}">{{ values.get('personal_note') or '' }}</textarea>
+          </div>
+          {{ ui.field_error(errors, "personal_note") }}
+        </div>
+
+        {% if editing %}
+          <div class="glass-inset">
+            <p class="has-text-weight-bold mb-3"><i class="fa-solid fa-user-doctor icon-left"></i> {{ _("Después de tu cita") }}</p>
+            <div class="field">
+              <label class="label" for="status">{{ _("Estado") }}</label>
+              {% set current_status = values.get('status') or 'pendiente' %}
+              <div class="status-switch">
+                {% for st in NoteStatus %}
+                  <label class="status-option">
+                    <input type="radio" name="status" value="{{ st.value }}" {% if st == current_status %}checked{% endif %}>
+                    <span><i class="fa-solid {{ 'fa-hourglass-half' if st.value == 'pendiente' else 'fa-circle-check' }}"></i> {{ _(st.label) }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="professional_guidance">{{ _("Orientación general recibida") }}</label>
+              <textarea class="textarea" id="professional_guidance" name="professional_guidance" rows="2" maxlength="1000" data-counter
+                        placeholder="{{ _("Ej.: Mi nutricionista me sugirió moderar la porción y revisarlo con mis próximos análisis.") }}">{{ values.get('professional_guidance') or '' }}</textarea>
+              {{ ui.field_error(errors, "professional_guidance") }}
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="field mt-4">
+          <label class="label">{{ _("Foto de la etiqueta o del alimento") }} <span class="muted">{{ _("(opcional)") }}</span></label>
+          {% if storage_configured() %}
+            <div class="file has-name is-fullwidth is-rounded" data-file>
+              <label class="file-label">
+                <input class="file-input" type="file" name="image" accept="image/jpeg,image/png,image/webp">
+                <span class="file-cta"><span class="file-icon"><i class="fa-solid fa-camera"></i></span><span class="file-label">{{ _("Elegir imagen…") }}</span></span>
+                <span class="file-name" data-file-name>{{ _("JPG, PNG o WEBP · máx. 4 MB") }}</span>
+              </label>
+            </div>
+            {% if editing and note.image_url %}
+              <div class="current-image mt-3">
+                <img src="{{ note.image_url }}" alt="{{ _("Imagen actual") }}" loading="lazy">
+                <label class="checkbox"><input type="checkbox" name="remove_image" value="true"> {{ _("Quitar imagen actual") }}</label>
+              </div>
+            {% endif %}
+          {% else %}
+            <p class="help muted"><i class="fa-solid fa-circle-info"></i> {{ _("La subida de imágenes se habilita al configurar Supabase Storage.") }}</p>
+          {% endif %}
+          {{ ui.field_error(errors, "image") }}
+        </div>
+
+        <div class="buttons is-right mt-5">
+          <a class="button is-glass is-rounded" href="/paciente/notas">{{ _("Cancelar") }}</a>
+          <button class="button is-medical is-rounded" type="submit">
+            <span class="icon"><i class="fa-solid fa-floppy-disk"></i></span><span>{{ _("Guardar cambios") if editing else _("Guardar nota") }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+    {{ ui.disclaimer(_("No incluyas datos personales identificables (nombre completo, documento, dirección). La bitácora solo organiza tus dudas.")) }}
+  </div>
+</section>
+{% endblock %}
