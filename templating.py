@@ -1,3 +1,4 @@
+import hashlib
 from datetime import datetime
 from pathlib import Path
 
@@ -9,7 +10,18 @@ from enums import CaseFocus, Difficulty, FoodContext, NoteStatus, QuizSet, Stage
 
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_NAME = "NefroAprende"
-STATIC_VERSION = "1.0.0"
+
+
+def _static_version() -> str:
+    digest = hashlib.md5()
+    for name in ("css/styles.css", "js/app.js"):
+        path = BASE_DIR / "static" / name
+        if path.exists():
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:10]
+
+
+STATIC_VERSION = _static_version()
 
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
