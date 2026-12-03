@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "practicante" %}
+{% set mode = "pretest" if quiz_set.is_pretest else "postest" if quiz_set.pair else "practica" %}
+{% block title %}{{ _(quiz_set.label) }}{% endblock %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container form-container">
+    <nav class="breadcrumb is-small" aria-label="breadcrumbs">
+      <ul><li><a href="/practicante">{{ _("Módulo Practicante") }}</a></li><li><a href="/practicante#quizzes">{{ _("Quizzes") }}</a></li><li class="is-active"><a aria-current="page">{{ _(quiz_set.label) }}</a></li></ul>
+    </nav>
+
+    <div class="glass-card quiz" data-quiz data-mode="{{ mode }}" data-set="{{ quiz_set.value }}"
+         data-pair="{{ quiz_set.pair.value if quiz_set.pair else '' }}"
+         data-mascot-high="{{ mascot('prof_aplus') }}" data-mascot-mid="{{ mascot('prof_idea') }}" data-mascot-low="{{ mascot('prof_crying') }}">
+      <script type="application/json" data-questions>{{ questions|tojson }}</script>
+
+      <div class="form-head">
+        {{ ui.renito("prof_thinking" if mode == "pretest" else "prof_teaching", "", "form-mascot", lazy=False) }}
+        <div>
+          <p class="eyebrow">{{ _("Pretest") if mode == "pretest" else _("Postest") if mode == "postest" else _("Práctica colaborativa") }}</p>
+          <h1 class="title is-3 mb-2">{{ _(quiz_set.label) }}</h1>
+          <p class="muted">
+            {% if mode == "pretest" %}{{ _("Sin respuestas correctas ni retroalimentación. Un solo intento.") }}
+            {% elif mode == "postest" %}{{ _("Verás la respuesta correcta con su explicación. Al final se compara con tu pretest.") }}
+            {% else %}{{ _("Preguntas del banco colaborativo con retroalimentación inmediata.") }}{% endif %}
+          </p>
+        </div>
+      </div>
+
+      {% if not questions %}
+        {{ ui.empty_state("prof_thinking", _("Este set aún no tiene preguntas"), _("¡Puedes aportar la primera en el banco colaborativo!"), "/practicante/banco/nueva", _("Crear pregunta")) }}
+      {% else %}
+        <div data-quiz-done hidden class="glass-inset mb-4">
+          <p><i class="fa-solid fa-circle-check icon-left"></i> {{ _("Ya realizaste este pretest:") }} <strong data-quiz-prev></strong>.</p>
+          <div class="buttons mt-3">
+            {% if quiz_set.pair %}<a class="button is-clinical is-rounded is-small" href="/practicante/quiz/{{ quiz_set.pair.value }}">{{ _("Ir al postest") }}</a>{% endif %}
+            <button class="button is-glass is-rounded is-small" type="button" data-quiz-reset>{{ _("Reiniciar intento") }}</button>
+          </div>
+        </div>
+
+        <div data-quiz-body>
+          <div class="sim-progress">
+            <div class="sim-progress-head"><span data-quiz-step></span><span class="tag is-rounded is-light" data-quiz-score-live hidden></span></div>
+          </div>
+          <h2 class="title is-5 mt-4 quiz-statement" data-quiz-statement></h2>
+          <div class="option-list" data-quiz-options role="radiogroup"></div>
+          <div class="quiz-feedback" data-quiz-feedback hidden aria-live="polite"></div>
+          <div class="buttons is-right mt-4">
+            <button class="button is-clinical is-rounded" type="button" data-quiz-check hidden disabled>{{ _("Comprobar") }}</button>
+            <button class="button is-clinical is-rounded" type="button" data-quiz-next disabled><span>{{ _("Siguiente") }}</span><span class="icon"><i class="fa-solid fa-arrow-right"></i></span></button>
+          </div>
+        </div>
+
+        <div data-quiz-result hidden aria-live="polite">
+          <div class="result-head">
+            <img src="" alt="" class="result-mascot" data-result-mascot>
+            <div>
+              <p class="eyebrow">{{ _("Tu resultado") }}</p>
+              <p class="result-score"><span data-result-score></span><small>%</small></p>
+              <p class="has-text-weight-bold" data-result-message></p>
+              <p class="muted" data-result-detail></p>
+            </div>
+          </div>
+          <div class="compare" data-compare hidden>
+            <div><span>{{ _("Pretest") }}</span><strong data-compare-pre></strong></div>
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            <div><span>{{ _("Postest") }}</span><strong data-compare-post></strong></div>
+            <p data-compare-text></p>
+          </div>
+          <div class="buttons mt-5">
+            {% if mode == "pretest" and quiz_set.pair %}
+              <a class="button is-glass is-rounded" href="/practicante#alto-rendimiento">{{ _("Estudiar alto rendimiento") }}</a>
+              <a class="button is-clinical is-rounded" href="/practicante/quiz/{{ quiz_set.pair.value }}">{{ _("Hacer el postest") }}</a>
+            {% else %}
+              <a class="button is-glass is-rounded" href="/practicante/quiz/{{ quiz_set.value }}"><span class="icon"><i class="fa-solid fa-rotate-left"></i></span><span>{{ _("Repetir") }}</span></a>
+              <a class="button is-glass is-rounded" href="/practicante#quizzes">{{ _("Otros quizzes") }}</a>
+              <a class="button is-medical is-rounded" href="/nefritis-intersticial"><span>{{ _("¿Quieres saber más?") }}</span><span class="icon"><i class="fa-solid fa-arrow-right"></i></span></a>
+            {% endif %}
+          </div>
+        </div>
+        <p class="help is-danger mt-3" data-quiz-error hidden></p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "paciente" %}
+{% block title %}{{ _("Módulo Paciente") }}{% endblock %}
+
+{% block content %}
+{% call ui.module_hero("paciente", _("Módulo Paciente · Dr. Renito"), _("Tu espacio de autocuidado"), _("Para personas ya diagnosticadas con nefritis intersticial. Organiza tus dudas de alimentación para la consulta, entiende tus señales y llega mejor preparado a cada cita, sin diagnósticos ni dietas estándar."), "dr_happy", _("Dr. Renito con su portapapeles")) %}
+  {{ ui.chips([
+    ("#bitacora", "fa-book-open", _("Mi bitácora")),
+    ("#complicaciones", "fa-triangle-exclamation", _("Complicaciones")),
+    ("#checklist", "fa-list-check", _("Checklist")),
+    ("#prevencion", "fa-shield-heart", _("Prevención")),
+    ("#diagnostico", "fa-vial", _("Diagnóstico")),
+    ("#preguntas", "fa-comments", _("Preguntas")),
+  ]) }}
+{% endcall %}
+
+<section class="section" id="bitacora">
+  <div class="container">
+    <div class="glass-card logbook-cta">
+      <div class="columns is-vcentered">
+        <div class="column is-7">
+          <p class="eyebrow">{{ _("Bitácora de alimentación para consulta") }}</p>
+          <h2 class="title is-3">{{ _("Convierte tus dudas en preguntas claras") }}</h2>
+          <p>{{ _("Anota alimentos, bebidas, etiquetas o situaciones que te generen inquietud, junto con tu pregunta para el nefrólogo o nutricionista. Después de la cita, márcala como resuelta y guarda la orientación recibida.") }}</p>
+          <div class="logbook-stats">
+            <div><strong>{{ counts.pendiente }}</strong><span>{{ _("pendientes") }}</span></div>
+            <div><strong>{{ counts.resuelta }}</strong><span>{{ _("resueltas") }}</span></div>
+            <div><strong>{{ counts.total }}</strong><span>{{ _("en total") }}</span></div>
+          </div>
+          <div class="buttons">
+            <a class="button is-medical is-rounded" href="/paciente/notas/nueva"><span class="icon"><i class="fa-solid fa-plus"></i></span><span>{{ _("Nueva nota") }}</span></a>
+            <a class="button is-glass is-rounded" href="/paciente/notas"><span class="icon"><i class="fa-solid fa-book-open"></i></span><span>{{ _("Ver mi bitácora") }}</span></a>
+            <a class="button is-glass is-rounded" href="/paciente/notas/imprimir"><span class="icon"><i class="fa-solid fa-file-pdf"></i></span><span>{{ _("Resumen para mi cita") }}</span></a>
+          </div>
+        </div>
+        <div class="column is-5 has-text-centered">
+          {{ ui.renito("dr_wink", _("Dr. Renito guiñando el ojo"), "logbook-mascot") }}
+          <p class="muted">{{ _("Anota tus dudas y llévalas organizadas a tu próxima cita.") }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0" id="complicaciones">
+  <div class="container">
+    {{ ui.section_header(_("En palabras sencillas"), _("Complicaciones de la nefritis intersticial"), _("La inflamación del riñón puede causar problemas de corta duración (agudos) o que se quedan con el tiempo (crónicos).")) }}
+    <div class="tabs-glass" data-tabs>
+      <div class="tabs is-toggle is-rounded is-centered">
+        <ul role="tablist">
+          <li class="is-active"><a role="tab" data-tab="pac-agudas" aria-selected="true"><i class="fa-solid fa-bolt mr-2"></i>{{ _("Agudas") }}</a></li>
+          <li><a role="tab" data-tab="pac-cronicas" aria-selected="false"><i class="fa-solid fa-hourglass-end mr-2"></i>{{ _("Crónicas") }}</a></li>
+        </ul>
+      </div>
+      <div class="tab-panel" id="pac-agudas" role="tabpanel">
+        <div class="columns is-multiline">
+          {% for item in c.ACUTE_COMPLICATIONS %}<div class="column is-6-tablet is-3-desktop">{{ ui.complication_card(item, "aguda") }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="tab-panel" id="pac-cronicas" role="tabpanel" hidden>
+        <div class="columns is-multiline">
+          {% for item in c.CHRONIC_COMPLICATIONS %}<div class="column is-6-tablet is-4-desktop">{{ ui.complication_card(item, "cronica") }}</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+    {% for item in c.ACUTE_COMPLICATIONS %}{{ ui.complication_modal(item, "aguda") }}{% endfor %}
+    {% for item in c.CHRONIC_COMPLICATIONS %}{{ ui.complication_modal(item, "cronica") }}{% endfor %}
+  </div>
+</section>
+
+<section class="section pt-0" id="checklist">
+  <div class="container">
+    {{ ui.section_header(_("Organiza lo que sientes"), _("Checklist: síntomas, signos y factores de riesgo"), _("Marca lo que aplique para comentarlo en tu próxima consulta. Nada de esto se guarda.")) }}
+    <form class="glass-card checklist" data-checklist onsubmit="return false">
+      <div class="columns is-multiline">
+        {% for group in c.CHECKLIST %}
+          <fieldset class="column is-12-tablet is-4-desktop">
+            <legend class="checklist-title"><i class="fa-solid {{ group.icon }}"></i> {{ _(group.title) }}</legend>
+            {% for label, kind in group["items"] %}
+              <label class="check-item">
+                <input type="checkbox" data-kind="{{ kind }}">
+                <span class="check-box" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                <span class="check-label">{{ label }}</span>
+                <span class="tag is-rounded is-light {{ 'is-warning' if kind == 'aguda' else 'is-danger' }}">{{ _("Aguda")|lower if kind == "aguda" else _("crónica") }}</span>
+              </label>
+            {% endfor %}
+          </fieldset>
+        {% endfor %}
+      </div>
+      <div class="checklist-result" data-checklist-result data-level="none" aria-live="polite">
+        <img src="{{ mascot('dr_happy') }}" alt="" data-checklist-mascot
+             data-mascot-none="{{ mascot('dr_happy') }}" data-mascot-watch="{{ mascot('dr_thinking') }}" data-mascot-alert="{{ mascot('dr_worried') }}">
+        <div>
+          <p class="has-text-weight-bold" data-checklist-count>{{ _("Marcaste 0 agudos y 0 crónicos.") }}</p>
+          <p data-checklist-message>{{ _("Marca las casillas que apliquen a ti.") }}</p>
+        </div>
+        <button type="reset" class="button is-small is-glass is-rounded ml-auto" data-checklist-reset>{{ _("Limpiar") }}</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="section pt-0" id="prevencion">
+  <div class="container">
+    {{ ui.section_header(_("Cuida tu riñón"), _("Prevención oportuna")) }}
+    <div class="columns is-multiline">
+      {% for item in c.PREVENTION %}<div class="column is-6-tablet is-4-desktop">{{ ui.info_card(item.icon, item.title, item.text) }}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0" id="diagnostico">
+  <div class="container">
+    {{ ui.section_header(_("Paso a paso"), _("¿Cómo se diagnostica?")) }}
+    {{ ui.steps(c.DIAGNOSIS_STEPS) }}
+  </div>
+</section>
+
+<section class="section pt-0" id="preguntas">
+  <div class="container">
+    <div class="columns">
+      <div class="column is-8">
+        {{ ui.section_header(_("Dudas comunes"), _("Preguntas frecuentes")) }}
+        {{ ui.faq(c.FAQ) }}
+      </div>
+      <div class="column is-4">
+        <div class="glass-card urgent-card">
+          {{ ui.renito("dr_surprised", _("Dr. Renito alarmado"), "side-mascot") }}
+          <h3 class="title is-5"><i class="fa-solid fa-truck-medical icon-left"></i> {{ _("Ve a urgencias si…") }}</h3>
+          <ul class="check-list is-danger">{% for s in c.URGENT_SIGNS %}<li>{{ s }}</li>{% endfor %}</ul>
+        </div>
+      </div>
+    </div>
+    {{ ui.disclaimer() }}
+  </div>
+</section>
+
+{% include "partials/_know_more.html" %}
+{% endblock %}
