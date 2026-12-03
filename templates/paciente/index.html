@@ -7,7 +7,6 @@
 {% call ui.module_hero("paciente", _("Módulo Paciente · Dr. Renito"), _("Tu espacio de autocuidado"), _("Para personas ya diagnosticadas con nefritis intersticial. Organiza tus dudas de alimentación para la consulta, entiende tus señales y llega mejor preparado a cada cita, sin diagnósticos ni dietas estándar."), "dr_happy", _("Dr. Renito con su portapapeles")) %}
   {{ ui.chips([
     ("#bitacora", "fa-book-open", _("Mi bitácora")),
-    ("#arbol", "fa-diagram-project", _("Árbol de decisiones")),
     ("#complicaciones", "fa-triangle-exclamation", _("Complicaciones")),
     ("#checklist", "fa-list-check", _("Checklist")),
     ("#prevencion", "fa-shield-heart", _("Prevención")),
@@ -38,28 +37,6 @@
         <div class="column is-5 has-text-centered">
           {{ ui.renito("dr_wink", _("Dr. Renito guiñando el ojo"), "logbook-mascot") }}
           <p class="muted">{{ _("Anota tus dudas y llévalas organizadas a tu próxima cita.") }}</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section pt-0" id="arbol">
-  <div class="container">
-    {{ ui.section_header(_("Guía para el día a día"), _("Árbol de decisiones"), _("Responde y recibe una orientación educativa. No sustituye la valoración de tu médico.")) }}
-    <div class="glass-card decision-tree" data-decision-tree
-         data-mascot-info="{{ mascot('dr_thinking') }}" data-mascot-warning="{{ mascot('dr_worried') }}"
-         data-mascot-danger="{{ mascot('dr_surprised') }}" data-mascot-success="{{ mascot('dr_celebrate') }}"
-         data-mascot-question="{{ mascot('dr_thinking') }}">
-      <script type="application/json" data-tree>{{ c.DECISION_TREE|tojson }}</script>
-      <div class="tree-layout">
-        <img src="{{ mascot('dr_thinking') }}" alt="" class="tree-mascot" data-tree-mascot>
-        <div class="tree-body">
-          <ol class="tree-path" data-tree-path aria-label="{{ _("Tus respuestas") }}"></ol>
-          <div data-tree-node aria-live="polite"></div>
-          <div class="buttons mt-4">
-            <button type="button" class="button is-small is-glass is-rounded" data-tree-back hidden><span class="icon"><i class="fa-solid fa-arrow-left"></i></span><span>{{ _("Atrás") }}</span></button>
-          </div>
         </div>
       </div>
     </div>
