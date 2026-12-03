@@ -8,7 +8,6 @@
       <div class="column is-5">
         <div class="footer-links">
           {% for item in NAV_ITEMS %}<a href="{{ item.href }}">{{ _(item.label) }}</a>{% endfor %}
-          <a href="/docs">{{ _("API") }}</a>
         </div>
         <p class="is-size-7 has-text-right-tablet mt-2">{{ _("Proyecto COIL ·") }} {{ current_year() }}</p>
       </div>
