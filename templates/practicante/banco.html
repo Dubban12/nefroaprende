@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "practicante" %}
+{% block title %}{{ _("Banco colaborativo") }}{% endblock %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container">
+    <nav class="breadcrumb is-small" aria-label="breadcrumbs">
+      <ul><li><a href="/practicante">{{ _("Módulo Practicante") }}</a></li><li class="is-active"><a aria-current="page">{{ _("Banco colaborativo") }}</a></li></ul>
+    </nav>
+    <div class="page-head">
+      <div class="page-head-text">
+        {{ ui.renito("prof_idea", "", "page-head-mascot", lazy=False) }}
+        <div>
+          <p class="eyebrow">{{ _("Prof. Renito · Aprendizaje colaborativo") }}</p>
+          <h1 class="title is-2">{{ _("Banco de preguntas") }}</h1>
+          <p class="muted">{{ _("Consulta las preguntas base del equipo y las creadas por practicantes.") }}</p>
+        </div>
+      </div>
+      <div class="buttons">
+        <a class="button is-glass is-rounded" href="/practicante"><span class="icon"><i class="fa-solid fa-arrow-left"></i></span><span>{{ _("Volver al módulo practicante") }}</span></a>
+        <a class="button is-clinical is-rounded" href="/practicante/banco/nueva"><span class="icon"><i class="fa-solid fa-plus"></i></span><span>{{ _("Crear pregunta") }}</span></a>
+        <a class="button is-glass is-rounded" href="/practicante/quiz/colaborativa"><span class="icon"><i class="fa-solid fa-play"></i></span><span>{{ _("Practicar") }}</span></a>
+      </div>
+    </div>
+
+    <div class="tabs is-toggle is-rounded filter-tabs is-scrollable">
+      <ul>
+        <li class="{{ 'is-active' if not current_set }}"><a href="/practicante/banco">{{ _("Todas") }} <span class="count">{{ counts.values()|sum }}</span></a></li>
+        {% for qs in QuizSet %}
+          <li class="{{ 'is-active' if current_set == qs.value }}"><a href="/practicante/banco?set={{ qs.value }}">{{ _(qs.label) }} <span class="count">{{ counts.get(qs.value, 0) }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    {% if questions %}
+      <div class="question-list">
+        {% for q in questions %}
+          <article class="glass-card question-card">
+            {% if not q.is_seed %}
+            <header class="note-head">
+              <div class="tags mb-0">
+                <span class="tag is-rounded {{ 'is-success' if q.quiz_set.value == 'colaborativa' else 'is-info' }} is-light">{{ _(q.quiz_set.label) }}</span>
+                {% if q.id in editable %}<span class="tag is-rounded is-primary is-light"><i class="fa-solid fa-user-pen mr-1"></i> {{ _("Tu aporte") }}</span>{% endif %}
+              </div>
+              <span class="is-size-7 muted">{% if q.author %}<i class="fa-solid fa-user"></i> {{ q.author }} · {% endif %}{{ q.created_at|datefmt }}</span>
+            </header>
+            {% endif %}
+            <h2 class="title is-6 mb-3">{{ _(q.statement) }}</h2>
+            <ol class="bank-options" type="A">
+              {% for letter, text in q.options() %}<li><span class="opt-letter">{{ letter }}</span> {{ _(text) }}</li>{% endfor %}
+            </ol>
+            <details class="answer-reveal">
+              <summary><i class="fa-solid fa-eye"></i> {{ _("Ver respuesta y explicación") }}</summary>
+              <p class="mt-2"><strong>{{ _("Correcta:") }} {{ q.correct_option.value }}.</strong> {{ _(q.explanation) }}</p>
+            </details>
+            {% if q.id in editable %}
+              <footer class="note-actions">
+                <a class="button is-small is-glass is-rounded" href="/practicante/banco/{{ q.id }}/editar"><span class="icon"><i class="fa-solid fa-pen"></i></span><span>{{ _("Editar") }}</span></a>
+                {{ ui.delete_form("/practicante/banco/" ~ q.id ~ "/eliminar", text=_("Se eliminará tu pregunta del banco colaborativo.")) }}
+              </footer>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ ui.empty_state("prof_thinking", _("Aún no hay preguntas aquí"), _("¡Sé la primera persona en aportar una pregunta a este banco!"), "/practicante/banco/nueva", _("Crear pregunta")) }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

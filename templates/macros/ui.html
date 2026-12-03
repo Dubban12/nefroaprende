@@ -1,0 +1,224 @@
+
+{% macro renito(name, alt="", cls="", width=None, lazy=True) -%}
+  <img src="{{ mascot(name) }}" alt="{{ alt }}" class="renito {{ cls }}"{% if width %} width="{{ width }}"{% endif %}{% if lazy %} loading="lazy"{% endif %} decoding="async">
+{%- endmacro %}
+
+{% macro section_header(eyebrow, title, subtitle=None, center=False, id=None) -%}
+  <header class="section-header{% if center %} has-text-centered is-centered{% endif %}"{% if id %} id="{{ id }}"{% endif %}>
+    {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+    <h2 class="title is-3 section-title">{{ title }}</h2>
+    {% if subtitle %}<p class="subtitle is-6 section-subtitle">{{ subtitle }}</p>{% endif %}
+  </header>
+{%- endmacro %}
+
+{% macro info_card(icon, title, text, tone="medical") -%}
+  <article class="glass-card info-card tone-{{ tone }}">
+    <span class="info-icon"><i class="fa-solid {{ icon }}" aria-hidden="true"></i></span>
+    <h3 class="title is-6 mb-2">{{ title }}</h3>
+    <p>{{ text }}</p>
+  </article>
+{%- endmacro %}
+
+{% macro module_hero(variant, eyebrow, title, text, mascot_name, mascot_alt) -%}
+  <section class="module-hero module-{{ variant }}">
+    <div class="container">
+      <div class="columns is-vcentered is-mobile-reverse">
+        <div class="column is-7-tablet">
+          <p class="eyebrow">{{ eyebrow }}</p>
+          <h1 class="title is-2 hero-title">{{ title }}</h1>
+          <p class="hero-text">{{ text }}</p>
+          {% if caller %}<div class="mt-5">{{ caller() }}</div>{% endif %}
+        </div>
+        <div class="column is-5-tablet has-text-centered">
+          <div class="hero-mascot-wrap">
+            <span class="hero-halo" aria-hidden="true"></span>
+            {{ renito(mascot_name, mascot_alt, "hero-mascot float", lazy=False) }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{%- endmacro %}
+
+{% macro chips(items) -%}
+  <nav class="chip-nav" aria-label="{{ _("Secciones de esta página") }}">
+    {% for href, icon, label in items %}
+      <a class="chip" href="{{ href }}"><i class="fa-solid {{ icon }}" aria-hidden="true"></i> {{ label }}</a>
+    {% endfor %}
+  </nav>
+{%- endmacro %}
+
+{% macro complication_card(item, kind) -%}
+  <button type="button" class="glass-card complication-card kind-{{ kind }}" data-modal-target="modal-{{ item.id }}">
+    <span class="info-icon"><i class="fa-solid {{ item.icon }}" aria-hidden="true"></i></span>
+    <span class="complication-text">
+      <strong>{{ _(item.title) }}</strong>
+      <span>{{ _(item.what) }}</span>
+      <span class="tap-more">{{ _("Toca para saber más") }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+    </span>
+  </button>
+{%- endmacro %}
+
+{% macro complication_modal(item, kind) -%}
+  <div class="modal" id="modal-{{ item.id }}" aria-hidden="true">
+    <div class="modal-background" data-modal-close></div>
+    <div class="modal-card glass-modal" role="dialog" aria-modal="true" aria-labelledby="modal-{{ item.id }}-title">
+      <header class="modal-card-head">
+        <div>
+          <p class="eyebrow mb-1">{{ _("Complicación aguda") if kind == "aguda" else _("Complicación crónica") }}</p>
+          <p class="modal-card-title" id="modal-{{ item.id }}-title">{{ _(item.title) }} <span class="technical">({{ _(item.technical) }})</span></p>
+        </div>
+      </header>
+      <section class="modal-card-body">
+        <div class="popup-block"><p class="popup-label"><i class="fa-solid fa-circle-info"></i> {{ _("Qué es") }}</p><p>{{ _(item.what) }}</p></div>
+        <div class="popup-block"><p class="popup-label"><i class="fa-solid fa-eye"></i> {{ _("Cómo lo notas") }}</p><p>{{ _(item.notice) }}</p></div>
+        <div class="popup-block is-action"><p class="popup-label"><i class="fa-solid fa-hand-holding-medical"></i> {{ _("Qué hacer") }}</p><p>{{ _(item.todo) }}</p></div>
+      </section>
+      <footer class="modal-card-foot is-justify-content-flex-end">
+        <button class="button is-medical is-rounded" data-modal-close>{{ _("Entendido") }}</button>
+      </footer>
+    </div>
+  </div>
+{%- endmacro %}
+
+{% macro empty_state(mascot_name, title, text, href=None, label=None) -%}
+  <div class="glass-card empty-state">
+    {{ renito(mascot_name, "", "empty-mascot") }}
+    <h3 class="title is-5">{{ title }}</h3>
+    <p>{{ text }}</p>
+    {% if href %}<a class="button is-medical is-rounded mt-4" href="{{ href }}"><span class="icon"><i class="fa-solid fa-plus"></i></span><span>{{ label }}</span></a>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro flow(steps, tone="medical") -%}
+  <ol class="flow tone-{{ tone }}">
+    {% for step in steps %}
+      <li class="flow-step"><span class="flow-num">{{ loop.index }}</span><span>{{ step }}</span></li>
+    {% endfor %}
+  </ol>
+{%- endmacro %}
+
+{% macro steps(items) -%}
+  <ol class="steps-timeline">
+    {% for s in items %}
+      <li class="glass-card step-item">
+        <span class="step-num">{{ loop.index }}</span>
+        <div><h3 class="title is-6 mb-1">{{ _(s.title) }}</h3><p>{{ _(s.text) }}</p></div>
+      </li>
+    {% endfor %}
+  </ol>
+{%- endmacro %}
+
+{% macro faq(items) -%}
+  <div class="faq">
+    {% for q, a in items %}
+      <details class="glass-card faq-item"{% if loop.first %} open{% endif %}>
+        <summary><span>{{ q }}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+        <p>{{ a }}</p>
+      </details>
+    {% endfor %}
+  </div>
+{%- endmacro %}
+
+{% macro disclaimer(text=None) -%}
+  <div class="disclaimer">
+    <i class="fa-solid fa-shield-heart" aria-hidden="true"></i>
+    <p>{{ _(text or DISCLAIMER) }}</p>
+  </div>
+{%- endmacro %}
+
+{% macro field_error(errors, name) -%}
+  {% if errors and errors.get(name) %}<p class="help is-danger"><i class="fa-solid fa-circle-exclamation"></i> {{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro status_tag(status) -%}
+  {% if status == NoteStatus.RESOLVED or status == "resuelta" %}
+    <span class="tag is-success is-light is-rounded"><i class="fa-solid fa-circle-check mr-1"></i> {{ _("Resuelta") }}</span>
+  {% else %}
+    <span class="tag is-warning is-light is-rounded"><i class="fa-solid fa-hourglass-half mr-1"></i> {{ _("Pendiente") }}</span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro delete_form(action, label=_("Eliminar"), text=_("Esta acción no se puede deshacer.")) -%}
+  <form method="post" action="{{ action }}" data-confirm="{{ text }}" class="is-inline">
+    <button type="submit" class="button is-small is-danger is-light is-rounded">
+      <span class="icon"><i class="fa-solid fa-trash" aria-hidden="true"></i></span><span>{{ label }}</span>
+    </button>
+  </form>
+{%- endmacro %}
+
+{% macro kidney_explorer(parts, comparison) -%}
+  <div class="kidney-explorer" data-kidney>
+    <script type="application/json" data-kidney-parts>{{ parts|tojson }}</script>
+    <div class="columns is-vcentered">
+      <div class="column is-6">
+        <div class="kidney-state-toggle buttons has-addons is-centered" role="group" aria-label="{{ _("Estado del riñón") }}">
+          {% for item in comparison %}
+            <button type="button" class="button is-rounded {% if loop.first %}is-selected{% endif %}" data-kidney-state="{{ item.key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ _(item.title) }}</button>
+          {% endfor %}
+        </div>
+        <div class="kidney-svg-wrap state-sano" data-kidney-figure>
+          <svg viewBox="0 0 320 400" role="img" aria-labelledby="kidney-svg-title" class="kidney-svg">
+            <title id="kidney-svg-title">{{ _("Riñón interactivo: toca cada parte") }}</title>
+            <defs>
+              <pattern id="scar" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                <line x1="0" y1="0" x2="0" y2="10" stroke="#ffffff" stroke-width="2" opacity=".55"/>
+              </pattern>
+              <radialGradient id="cortexGrad" cx="60%" cy="40%" r="75%">
+                <stop offset="0%" class="stop-light"/>
+                <stop offset="100%" class="stop-dark"/>
+              </radialGradient>
+            </defs>
+            <g class="kidney-body">
+              <g class="k-part" data-part="vasos" tabindex="0" role="button" aria-label="{{ _("Arteria y vena renal") }}">
+                <path d="M118 182 C80 176 50 168 8 160" class="k-artery"/>
+                <path d="M118 214 C80 214 50 222 8 232" class="k-vein"/>
+              </g>
+              <g class="k-part" data-part="ureter" tabindex="0" role="button" aria-label="{{ _("Uréter") }}">
+                <path d="M112 236 C96 270 104 320 96 396" class="k-ureter"/>
+              </g>
+              <g class="k-part" data-part="corteza" tabindex="0" role="button" aria-label="{{ _("Corteza renal") }}">
+                <path class="k-cortex" d="M175 22 C255 22 300 100 300 200 C300 300 255 378 175 378 C118 378 82 340 90 292 C96 255 128 238 128 200 C128 162 96 145 90 108 C82 60 118 22 175 22 Z"/>
+                <path class="k-scars" d="M175 22 C255 22 300 100 300 200 C300 300 255 378 175 378 C118 378 82 340 90 292 C96 255 128 238 128 200 C128 162 96 145 90 108 C82 60 118 22 175 22 Z" fill="url(#scar)"/>
+              </g>
+              <g class="k-part" data-part="intersticio" tabindex="0" role="button" aria-label="{{ _("Intersticio y túbulos") }}">
+                <path class="k-interstitium" d="M178 58 C240 60 268 120 268 200 C268 280 240 340 178 342 C140 342 120 318 126 290 C132 262 152 240 152 200 C152 160 132 138 126 110 C120 82 140 58 178 58 Z"/>
+                <g class="k-tubules">
+                  <path d="M200 90 q8 10 0 20 q-8 10 0 20"/><path d="M240 150 q10 6 0 14 q-10 8 0 16"/>
+                  <path d="M244 236 q10 6 0 14 q-10 8 0 16"/><path d="M200 300 q8 -10 0 -20 q-8 -10 0 -20"/>
+                </g>
+              </g>
+              <g class="k-part" data-part="medula" tabindex="0" role="button" aria-label="{{ _("Médula y pirámides") }}">
+                <path class="k-pyramid" d="M150 118 L214 74 L232 104 Z"/>
+                <path class="k-pyramid" d="M160 158 L248 132 L254 170 Z"/>
+                <path class="k-pyramid" d="M164 200 L256 186 L256 222 Z"/>
+                <path class="k-pyramid" d="M160 242 L254 232 L248 270 Z"/>
+                <path class="k-pyramid" d="M150 284 L232 296 L214 326 Z"/>
+              </g>
+              <g class="k-part" data-part="pelvis" tabindex="0" role="button" aria-label="{{ _("Pelvis renal") }}">
+                <path class="k-pelvis" d="M160 160 C150 175 150 225 160 240 L132 236 C118 228 116 172 132 164 Z"/>
+              </g>
+            </g>
+          </svg>
+          <span class="kidney-hint"><i class="fa-solid fa-hand-pointer"></i> {{ _("Toca una parte") }}</span>
+        </div>
+      </div>
+      <div class="column is-6">
+        <div class="glass-card kidney-info" aria-live="polite">
+          <p class="eyebrow" data-kidney-eyebrow>{{ _("Riñón interactivo") }}</p>
+          <h3 class="title is-5" data-kidney-title>{{ _("Explora el riñón") }}</h3>
+          <p data-kidney-simple>{{ _("Toca la corteza, las pirámides, el intersticio, la pelvis, el uréter o los vasos para ver qué hace cada parte y dónde aparece la nefritis intersticial.") }}</p>
+          <p class="kidney-detail" data-kidney-detail hidden></p>
+        </div>
+        <div class="glass-card kidney-state-info mt-4">
+          {% for item in comparison %}
+            <div class="state-text" data-state-text="{{ item.key }}" {% if not loop.first %}hidden{% endif %}>
+              <span class="tag {{ item.tone }} is-light is-rounded mb-2">{{ _(item.title) }}</span>
+              <p>{{ _(item.text) }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endmacro %}

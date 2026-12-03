@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "paciente" %}
+{% block title %}{{ _("Mi bitácora") }}{% endblock %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container">
+    <nav class="breadcrumb is-small" aria-label="breadcrumbs">
+      <ul><li><a href="/paciente">{{ _("Módulo Paciente") }}</a></li><li class="is-active"><a aria-current="page">{{ _("Mi bitácora") }}</a></li></ul>
+    </nav>
+    <div class="page-head">
+      <div class="page-head-text">
+        {{ ui.renito("dr_happy", "", "page-head-mascot", lazy=False) }}
+        <div>
+          <p class="eyebrow">{{ _("Dr. Renito · Bitácora para consulta") }}</p>
+          <h1 class="title is-2">{{ _("Mis dudas alimentarias") }}</h1>
+          <p class="muted">{{ _("Anota lo que quieras preguntar a tu nefrólogo o nutricionista.") }}</p>
+        </div>
+      </div>
+      <div class="buttons">
+        <a class="button is-medical is-rounded" href="/paciente/notas/nueva"><span class="icon"><i class="fa-solid fa-plus"></i></span><span>{{ _("Nueva nota") }}</span></a>
+        <a class="button is-glass is-rounded" href="/paciente/notas/imprimir"><span class="icon"><i class="fa-solid fa-file-pdf"></i></span><span>{{ _("Resumen PDF") }}</span></a>
+      </div>
+    </div>
+
+    <div class="tabs is-toggle is-rounded filter-tabs">
+      <ul>
+        <li class="{{ 'is-active' if not estado }}"><a href="/paciente/notas">{{ _("Todas") }} <span class="count">{{ counts.total }}</span></a></li>
+        <li class="{{ 'is-active' if estado == 'pendiente' }}"><a href="/paciente/notas?estado=pendiente">{{ _("Pendientes") }} <span class="count">{{ counts.pendiente }}</span></a></li>
+        <li class="{{ 'is-active' if estado == 'resuelta' }}"><a href="/paciente/notas?estado=resuelta">{{ _("Resueltas") }} <span class="count">{{ counts.resuelta }}</span></a></li>
+      </ul>
+    </div>
+
+    {% if notes %}
+      <div class="columns is-multiline">
+        {% for n in notes %}
+          <div class="column is-12-tablet is-6-desktop">
+            <article class="glass-card note-card {{ 'is-resolved' if n.status == NoteStatus.RESOLVED }}">
+              <header class="note-head">
+                <div class="tags mb-0">
+                  {{ ui.status_tag(n.status) }}
+                  <span class="tag is-info is-light is-rounded">{{ _(n.food_context.label) }}</span>
+                </div>
+                <time class="is-size-7 muted" datetime="{{ n.created_at.isoformat() }}">{{ n.created_at|datefmt }}</time>
+              </header>
+              <h2 class="title is-5 mb-2">{{ n.topic_or_food }}</h2>
+              <div class="note-question"><i class="fa-solid fa-circle-question"></i><p>{{ n.question_for_appointment }}</p></div>
+              {% if n.personal_note %}<p class="note-personal"><strong>{{ _("Mi observación:") }}</strong> {{ n.personal_note }}</p>{% endif %}
+              {% if n.professional_guidance %}
+                <div class="note-guidance"><i class="fa-solid fa-user-doctor"></i><p><strong>{{ _("Orientación recibida:") }}</strong> {{ n.professional_guidance }}</p></div>
+              {% endif %}
+              {% if n.image_url %}
+                <a href="{{ n.image_url }}" target="_blank" rel="noopener" class="note-image"><img src="{{ n.image_url }}" alt="{{ _("Foto de la etiqueta de") }} {{ n.topic_or_food }}" loading="lazy"></a>
+              {% endif %}
+              <footer class="note-actions">
+                <form method="post" action="/paciente/notas/{{ n.id }}/estado" class="is-inline">
+                  <input type="hidden" name="next" value="/paciente/notas{{ '?estado=' ~ estado if estado }}">
+                  {% if n.status == NoteStatus.PENDING %}
+                    <button class="button is-small is-success is-light is-rounded"><span class="icon"><i class="fa-solid fa-check"></i></span><span>{{ _("Marcar resuelta") }}</span></button>
+                  {% else %}
+                    <button class="button is-small is-warning is-light is-rounded"><span class="icon"><i class="fa-solid fa-rotate-left"></i></span><span>{{ _("Volver a pendiente") }}</span></button>
+                  {% endif %}
+                </form>
+                <a class="button is-small is-glass is-rounded" href="/paciente/notas/{{ n.id }}/editar"><span class="icon"><i class="fa-solid fa-pen"></i></span><span>{{ _("Editar") }}</span></a>
+                {{ ui.delete_form("/paciente/notas/" ~ n.id ~ "/eliminar", text=_("Se eliminará la nota «") ~ n.topic_or_food ~ "».") }}
+              </footer>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% if estado == "resuelta" %}
+        {{ ui.empty_state("dr_tired", _("Aún no hay notas resueltas"), _("Después de tu cita, marca tus notas como resueltas y guarda la orientación recibida.")) }}
+      {% elif estado == "pendiente" %}
+        {{ ui.empty_state("dr_celebrate", _("¡No tienes dudas pendientes!"), _("Cuando surja una nueva inquietud, anótala aquí."), "/paciente/notas/nueva", _("Nueva nota")) }}
+      {% else %}
+        {{ ui.empty_state("dr_thinking", _("Tu bitácora está vacía"), _("¿Tienes dudas sobre un alimento, una bebida o una etiqueta? Anótala para tu próxima consulta."), "/paciente/notas/nueva", _("Crear mi primera nota")) }}
+      {% endif %}
+    {% endif %}
+    {{ ui.disclaimer(_("Esta bitácora es para organizar tus dudas. Las indicaciones de alimentación se individualizan según tus exámenes: resuélvelas con tu nefrólogo o nutricionista.")) }}
+  </div>
+</section>
+{% endblock %}

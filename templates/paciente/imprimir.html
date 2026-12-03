@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "paciente" %}
+{% block title %}{{ _("Resumen para mi cita") }}{% endblock %}
+{% block body_class %} print-page{% endblock %}
+
+{% macro print_list(notes) -%}
+  <ol class="print-list">
+    {% for n in notes %}
+      <li class="print-item">
+        <div class="print-item-head">
+          <strong>{{ n.topic_or_food }}</strong>
+          <span class="print-meta">{{ _(n.food_context.label) }} · {{ n.created_at|datefmt }}</span>
+        </div>
+        <p><span class="print-label">{{ _("Pregunta:") }}</span> {{ n.question_for_appointment }}</p>
+        {% if n.personal_note %}<p><span class="print-label">{{ _("Observación:") }}</span> {{ n.personal_note }}</p>{% endif %}
+        {% if n.professional_guidance %}<p><span class="print-label">{{ _("Orientación recibida:") }}</span> {{ n.professional_guidance }}</p>{% endif %}
+        {% if n.status == NoteStatus.PENDING %}<p class="print-answer-space"><span class="print-label">{{ _("Respuesta en consulta:") }}</span></p>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+{%- endmacro %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container form-container">
+    <div class="no-print print-toolbar">
+      <a class="button is-glass is-rounded" href="/paciente/notas"><span class="icon"><i class="fa-solid fa-arrow-left"></i></span><span>{{ _("Volver a mi bitácora") }}</span></a>
+      <button class="button is-medical is-rounded" type="button" data-print><span class="icon"><i class="fa-solid fa-file-pdf"></i></span><span>{{ _("Imprimir / guardar PDF") }}</span></button>
+    </div>
+
+    <article class="glass-card print-sheet">
+      <header class="print-header">
+        <img src="{{ mascot('dr_happy') }}" alt="" class="print-mascot">
+        <div>
+          <p class="eyebrow">{{ _("NefroAprende · Bitácora para consulta") }}</p>
+          <h1 class="title is-3 mb-1">{{ _("Resumen de dudas para mi cita") }}</h1>
+          <p class="muted">{{ _("Generado el") }} <span data-today></span></p>
+        </div>
+      </header>
+
+      <h2 class="title is-5 print-section"><i class="fa-solid fa-hourglass-half icon-left"></i> {{ _("Pendientes (") }}{{ pending|length }})</h2>
+      {% if pending %}{{ print_list(pending) }}{% else %}<p class="muted">{{ _("No hay dudas pendientes.") }}</p>{% endif %}
+
+      {% if resolved %}
+        <h2 class="title is-5 print-section"><i class="fa-solid fa-circle-check icon-left"></i> {{ _("Resueltas (") }}{{ resolved|length }})</h2>
+        {{ print_list(resolved) }}
+      {% endif %}
+
+      <div class="print-meds">
+        <p class="print-label">{{ _("Medicamentos y suplementos que tomo actualmente:") }}</p>
+        <div class="print-lines"><span></span><span></span><span></span></div>
+      </div>
+      <p class="print-footer">{{ _(DISCLAIMER) }}</p>
+    </article>
+  </div>
+</section>
+{% endblock %}

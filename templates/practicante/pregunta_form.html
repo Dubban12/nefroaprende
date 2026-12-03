@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "practicante" %}
+{% set editing = question is not none %}
+{% block title %}{{ _("Editar pregunta") if editing else _("Nueva pregunta") }}{% endblock %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container form-container">
+    <nav class="breadcrumb is-small" aria-label="breadcrumbs">
+      <ul><li><a href="/practicante">{{ _("Módulo Practicante") }}</a></li><li><a href="/practicante/banco">{{ _("Banco colaborativo") }}</a></li><li class="is-active"><a aria-current="page">{{ _("Editar") if editing else _("Nueva pregunta") }}</a></li></ul>
+    </nav>
+    <div class="glass-card form-card">
+      <div class="form-head">
+        {{ ui.renito("prof_idea" if not editing else "prof_reading", "", "form-mascot", lazy=False) }}
+        <div>
+          <p class="eyebrow">{{ _("Banco colaborativo") }}</p>
+          <h1 class="title is-3">{{ _("Editar mi pregunta") if editing else _("Aporta una pregunta") }}</h1>
+          <p class="muted">{{ _("Escribe el enunciado, cuatro opciones, marca la correcta y explica por qué.") }}</p>
+        </div>
+      </div>
+
+      {% if errors %}<div class="notification is-danger is-light"><i class="fa-solid fa-circle-exclamation"></i> {{ _("Revisa los campos marcados.") }}</div>{% endif %}
+
+      <form method="post" action="{{ '/practicante/banco/' ~ question.id ~ '/editar' if editing else '/practicante/banco' }}" novalidate>
+        <div class="field">
+          <label class="label" for="statement">{{ _("Enunciado o viñeta clínica *") }}</label>
+          <textarea class="textarea {{ 'is-danger' if errors.statement }}" id="statement" name="statement" rows="3" maxlength="600" required data-counter
+                    placeholder="{{ _("Ej.: ¿Qué hallazgo urinario orienta a nefritis tubulointersticial aguda?") }}">{{ values.get('statement') or '' }}</textarea>
+          {{ ui.field_error(errors, "statement") }}
+        </div>
+
+        <fieldset class="field">
+          <legend class="label">{{ _("Opciones de respuesta *") }} <span class="muted is-size-7">{{ _("(marca la correcta)") }}</span></legend>
+          {% set correct = values.get('correct_option') or '' %}
+          {% for letter in ["A", "B", "C", "D"] %}
+            {% set fname = "option_" ~ letter|lower %}
+            <div class="option-input {{ 'is-danger' if errors.get(fname) }}">
+              <label class="option-radio" title="{{ _("Marcar") }} {{ letter }} {{ _("como correcta") }}">
+                <input type="radio" name="correct_option" value="{{ letter }}" {% if correct == letter %}checked{% endif %} required>
+                <span>{{ letter }}</span>
+              </label>
+              <input class="input is-rounded" name="{{ fname }}" maxlength="250" required placeholder="{{ _("Opción") }} {{ letter }}" value="{{ values.get(fname) or '' }}" aria-label="{{ _("Opción") }} {{ letter }}">
+            </div>
+            {{ ui.field_error(errors, fname) }}
+          {% endfor %}
+          {{ ui.field_error(errors, "correct_option") }}
+        </fieldset>
+
+        <div class="field">
+          <label class="label" for="explanation">{{ _("Explicación de la respuesta correcta *") }}</label>
+          <textarea class="textarea {{ 'is-danger' if errors.explanation }}" id="explanation" name="explanation" rows="3" maxlength="800" required data-counter
+                    placeholder="{{ _("Ej.: Piuria estéril, cilindros leucocitarios y proteinuria leve son típicos.") }}">{{ values.get('explanation') or '' }}</textarea>
+          {{ ui.field_error(errors, "explanation") }}
+        </div>
+
+        <div class="field">
+          <label class="label" for="author">{{ _("Tu nombre o alias") }} <span class="muted">{{ _("(opcional)") }}</span></label>
+          <div class="control has-icons-left">
+            <input class="input is-rounded" id="author" name="author" maxlength="80" placeholder="{{ _("Ej.: Equipo UF · Ana") }}" value="{{ values.get('author') or '' }}">
+            <span class="icon is-left"><i class="fa-solid fa-user"></i></span>
+          </div>
+        </div>
+
+        <div class="buttons is-right mt-5">
+          <a class="button is-glass is-rounded" href="/practicante/banco">{{ _("Cancelar") }}</a>
+          <button class="button is-clinical is-rounded" type="submit"><span class="icon"><i class="fa-solid fa-floppy-disk"></i></span><span>{{ _("Guardar cambios") if editing else _("Publicar pregunta") }}</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

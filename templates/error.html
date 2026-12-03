@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "info" %}
+{% block title %}{{ _("Página no encontrada") if status_code == 404 else _("Algo salió mal") }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="glass-card empty-state error-state">
+      {{ ui.renito("kidney_surprised" if status_code == 404 else "kidney_sad", _("Kidney Renito sorprendido"), "empty-mascot", lazy=False) }}
+      <p class="eyebrow">{{ _("Error") }} {{ status_code }}</p>
+      <h1 class="title is-3">{{ _("¡Ups! Esta página no existe") if status_code == 404 else _("Algo salió mal") }}</h1>
+      <p>{{ _("Puede que el enlace haya cambiado. Volvamos a un lugar seguro.") if status_code == 404 else _(detail) }}</p>
+      <div class="buttons is-centered mt-5">
+        <a class="button is-medical is-rounded" href="/"><span class="icon"><i class="fa-solid fa-house"></i></span><span>{{ _("Ir al inicio") }}</span></a>
+        <a class="button is-glass is-rounded" href="/recursos">{{ _("Recursos") }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

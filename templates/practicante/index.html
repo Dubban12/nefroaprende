@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "practicante" %}
+{% block title %}{{ _("Módulo Practicante") }}{% endblock %}
+
+{% set quiz_cards = [
+  (QuizSet.PRE_ACUTE, "fa-bolt", _("Antes de estudiar: sin respuestas ni retroalimentación. Un solo intento.")),
+  (QuizSet.POST_ACUTE, "fa-bolt", _("Con retroalimentación inmediata y comparación con tu pretest.")),
+  (QuizSet.PRE_CHRONIC, "fa-hourglass-end", _("Antes de estudiar: sin respuestas ni retroalimentación. Un solo intento.")),
+  (QuizSet.POST_CHRONIC, "fa-hourglass-end", _("Con retroalimentación inmediata y comparación con tu pretest.")),
+] %}
+
+{% block content %}
+{% call ui.module_hero("practicante", _("Módulo Practicante · Prof. Renito"), _("Razona, decide y aprende"), _("Para estudiantes de pregrado, posgrado y cursos complementarios. Resuelve casos clínicos por etapas, recibe retroalimentación de tus decisiones, mide tu avance y construye el banco de preguntas con tus compañeros."), "prof_teaching", _("Prof. Renito enseñando")) %}
+  {{ ui.chips([
+    ("#casos", "fa-user-injured", _("Casos clínicos")),
+    ("#quizzes", "fa-clipboard-question", _("Pretest / Postest")),
+    ("#alto-rendimiento", "fa-bolt", _("Alto rendimiento")),
+    ("#banco", "fa-people-group", _("Banco colaborativo")),
+  ]) }}
+{% endcall %}
+
+<section class="section" id="casos">
+  <div class="container">
+    {{ ui.section_header(_("Simulación"), _("Casos clínicos por etapas"), _("Analiza síntomas, antecedentes y estudios; toma una decisión en cada etapa y recibe tu retroalimentación al final.")) }}
+    {% if cases %}
+      <div class="columns is-multiline">
+        {% for case in cases %}
+          <div class="column is-6">
+            <article class="glass-card case-card focus-{{ case.focus.value }}">
+              <div class="tags">
+                <span class="tag is-rounded {{ 'is-warning' if case.focus.value == 'agudo' else 'is-danger' }} is-light">{{ _(case.focus.label) }}</span>
+                <span class="tag is-rounded is-info is-light">{{ _(case.difficulty.label) }}</span>
+                <span class="tag is-rounded is-light"><i class="fa-solid fa-layer-group mr-1"></i> {{ case.stage_count }} {{ _("etapas") }}</span>
+              </div>
+              <h3 class="title is-4 mb-2">{{ _(case.title) }}</h3>
+              <p class="case-profile"><i class="fa-solid fa-user"></i> {{ _(case.patient_profile) }}</p>
+              <p class="mb-4">{{ _(case.summary) }}</p>
+              <a class="button is-clinical is-rounded" href="/practicante/casos/{{ case.id }}"><span class="icon"><i class="fa-solid fa-play"></i></span><span>{{ _("Iniciar simulación") }}</span></a>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ ui.empty_state("prof_thinking", _("Aún no hay casos"), _("Los casos clínicos aparecerán aquí.")) }}
+    {% endif %}
+  </div>
+</section>
+
+<section class="section pt-0" id="quizzes">
+  <div class="container">
+    {{ ui.section_header(_("Mide tu avance"), _("Pretest y postest"), _("Haz el pretest antes de estudiar y el postest después: al final comparamos tus resultados.")) }}
+    <div class="columns is-multiline">
+      {% for qs, icon, text in quiz_cards %}
+        <div class="column is-6-tablet is-3-desktop">
+          <a class="glass-card quiz-card-link {{ 'is-pre' if qs.is_pretest else 'is-post' }}" href="/practicante/quiz/{{ qs.value }}">
+            <span class="info-icon"><i class="fa-solid {{ icon }}"></i></span>
+            <strong>{{ _(qs.label) }}</strong>
+            <span class="muted is-size-7">{{ text }}</span>
+            <span class="tag is-rounded is-light mt-2">{{ question_counts.get(qs.value, 0) }} {{ _("preguntas") }}</span>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+    <a class="glass-card quick-resources mt-2" href="/practicante/quiz/colaborativa">
+      <span class="info-icon"><i class="fa-solid fa-people-group"></i></span>
+      <span class="quick-resources-text"><strong>{{ _("Práctica libre con el banco colaborativo") }}</strong><span>{{ question_counts.get('colaborativa', 0) }} {{ _("preguntas creadas por practicantes, con retroalimentación.") }}</span></span>
+      <i class="fa-solid fa-arrow-right quick-arrow" aria-hidden="true"></i>
+    </a>
+  </div>
+</section>
+
+<section class="section pt-0" id="alto-rendimiento">
+  <div class="container">
+    {{ ui.section_header(_("Información de alto rendimiento"), _("Repaso rápido"), _("Lo esencial de la nefritis tubulointersticial aguda y crónica.")) }}
+    <div class="tabs-glass" data-tabs>
+      <div class="tabs is-toggle is-rounded is-centered">
+        <ul role="tablist">
+          <li class="is-active"><a role="tab" data-tab="hy-agudo" aria-selected="true"><i class="fa-solid fa-bolt mr-2"></i>{{ _("Agudo") }}</a></li>
+          <li><a role="tab" data-tab="hy-cronico" aria-selected="false"><i class="fa-solid fa-hourglass-end mr-2"></i>{{ _("Crónico") }}</a></li>
+        </ul>
+      </div>
+      <div class="tab-panel" id="hy-agudo" role="tabpanel">
+        <div class="columns is-multiline">
+          {% for item in c.HIGH_YIELD_ACUTE %}<div class="column is-6-tablet is-4-desktop"><article class="glass-card hy-card"><h3 class="hy-title">{{ _(item.title) }}</h3><p>{{ _(item.text) }}</p></article></div>{% endfor %}
+        </div>
+      </div>
+      <div class="tab-panel" id="hy-cronico" role="tabpanel" hidden>
+        <div class="columns is-multiline">
+          {% for item in c.HIGH_YIELD_CHRONIC %}<div class="column is-6-tablet is-4-desktop"><article class="glass-card hy-card"><h3 class="hy-title">{{ _(item.title) }}</h3><p>{{ _(item.text) }}</p></article></div>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0" id="banco">
+  <div class="container">
+    <div class="glass-card bank-cta">
+      {{ ui.renito("prof_idea", _("Prof. Renito con una idea"), "bank-mascot") }}
+      <div>
+        <p class="eyebrow">{{ _("Aprendizaje colaborativo") }}</p>
+        <h2 class="title is-3">{{ _("Banco colaborativo de preguntas") }}</h2>
+        <p>{{ _("Crea preguntas sobre nefritis intersticial con sus opciones, la respuesta correcta y una explicación. Consulta, edita o elimina tus aportes.") }}</p>
+        <div class="buttons mt-4">
+          <a class="button is-clinical is-rounded" href="/practicante/banco/nueva"><span class="icon"><i class="fa-solid fa-plus"></i></span><span>{{ _("Crear pregunta") }}</span></a>
+          <a class="button is-glass is-rounded" href="/practicante/banco"><span class="icon"><i class="fa-solid fa-layer-group"></i></span><span>{{ _("Ver banco (") }}{{ question_counts.values()|sum }})</span></a>
+        </div>
+      </div>
+    </div>
+    {{ ui.disclaimer(_("Material de estudio. Las decisiones clínicas reales se basan en la valoración completa del paciente y las guías vigentes.")) }}
+  </div>
+</section>
+
+{% include "partials/_know_more.html" %}
+{% endblock %}
