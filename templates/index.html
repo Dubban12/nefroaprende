@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "info" %}
+{% block title %}{{ _("Inicio") }}{% endblock %}
+
+{% block content %}
+<section class="home-hero">
+  <div class="container">
+    <div class="columns is-vcentered">
+      <div class="column is-7-tablet">
+        <span class="pill"><i class="fa-solid fa-graduation-cap"></i> {{ _("Proyecto educativo COIL") }}</span>
+        <h1 class="title hero-title is-1 mt-4">{{ _("Aprende y organiza tu camino con la") }} <span class="text-gradient">{{ _("nefritis intersticial") }}</span></h1>
+        <p class="hero-text">
+          {{ _("NefroAprende es un espacio para") }} <strong>{{ _("entender") }}</strong> {{ _("la nefritis intersticial, una inflamación del riñón con síntomas variables que suelen confundirse con otras enfermedades, y para") }} <strong>{{ _("organizar") }}</strong> {{ _("tus dudas antes de la consulta. No hacemos diagnósticos ni damos dietas: te acompañamos para que llegues mejor preparado con tu equipo de salud.") }}
+        </p>
+        <div class="buttons mt-5">
+          <a class="button is-medical is-rounded is-medium" href="#elige-tu-espacio">
+            <span class="icon"><i class="fa-solid fa-hand-pointer"></i></span><span>{{ _("Elegir mi espacio") }}</span>
+          </a>
+          <a class="button is-glass is-rounded is-medium" href="/recursos">
+            <span class="icon"><i class="fa-solid fa-folder-open"></i></span><span>{{ _("Recursos") }}</span>
+          </a>
+        </div>
+        <ul class="hero-stats">
+          <li><strong>3</strong><span>{{ _("espacios de aprendizaje") }}</span></li>
+          <li><strong>{{ stats.cases }}</strong><span>{{ _("casos clínicos") }}</span></li>
+          <li><strong>{{ stats.questions }}</strong><span>{{ _("preguntas en el banco") }}</span></li>
+        </ul>
+      </div>
+      <div class="column is-5-tablet has-text-centered">
+        <div class="hero-mascot-wrap">
+          <span class="hero-halo" aria-hidden="true"></span>
+          {{ ui.renito("kidney_wave", _("Kidney Renito, la mascota de NefroAprende, saludando"), "hero-mascot float", lazy=False) }}
+          <div class="speech-bubble">{{ _("¡Hola! Soy") }} <strong>{{ _("Renito") }}</strong>. {{ _("¿Por dónde empezamos?") }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0 pb-5">
+  <div class="container">
+    <a class="glass-card quick-resources" href="/recursos">
+      <span class="info-icon"><i class="fa-solid fa-folder-open"></i></span>
+      <span class="quick-resources-text">
+        <strong>{{ _("Recursos de apoyo") }}</strong>
+        <span>{{ _("Material general, riñón interactivo, checklist, resumen para tu cita y referencias.") }}</span>
+      </span>
+      <i class="fa-solid fa-arrow-right quick-arrow" aria-hidden="true"></i>
+    </a>
+  </div>
+</section>
+
+<section class="section pt-5" id="elige-tu-espacio">
+  <div class="container">
+    {{ ui.section_header(_("Selecciona tu rol"), _("¿Qué te trae a NefroAprende?"), _("Cada espacio tiene su guía: Dr. Renito acompaña a pacientes, Prof. Renito a practicantes y Kidney Renito te explica la enfermedad."), center=True) }}
+
+    <div class="columns is-multiline role-grid">
+      <div class="column is-12-mobile is-4-desktop">
+        <article class="glass-card role-card role-paciente">
+          <div class="role-mascot">{{ ui.renito("dr_happy", _("Dr. Renito con su estetoscopio y portapapeles")) }}</div>
+          <span class="role-tag"><i class="fa-solid fa-user-doctor"></i> {{ _("Dr. Renito") }}</span>
+          <h3 class="title is-4">{{ _("Módulo Paciente") }}</h3>
+          <p class="role-for">{{ _("Para personas") }} <strong>{{ _("ya diagnosticadas") }}</strong> {{ _("con nefritis intersticial.") }}</p>
+          <ul class="role-list">
+            <li><i class="fa-solid fa-book-medical"></i> {{ _("Bitácora de dudas alimentarias para tu consulta") }}</li>
+            <li><i class="fa-solid fa-diagram-project"></i> {{ _("Guía y árbol de decisiones del día a día") }}</li>
+            <li><i class="fa-solid fa-list-check"></i> {{ _("Complicaciones, checklist y preguntas frecuentes") }}</li>
+            <li><i class="fa-solid fa-file-pdf"></i> {{ _("Resumen imprimible para llevar a tu cita") }}</li>
+          </ul>
+          <a class="button is-medical is-rounded is-fullwidth" href="/paciente">
+            <span>{{ _("Entrar como paciente") }}</span><span class="icon"><i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+        </article>
+      </div>
+
+      <div class="column is-12-mobile is-4-desktop">
+        <article class="glass-card role-card role-practicante">
+          <div class="role-mascot">{{ ui.renito("prof_teaching", _("Prof. Renito enseñando con un puntero")) }}</div>
+          <span class="role-tag"><i class="fa-solid fa-graduation-cap"></i> {{ _("Prof. Renito") }}</span>
+          <h3 class="title is-4">{{ _("Módulo Practicante") }}</h3>
+          <p class="role-for">{{ _("Para") }} <strong>{{ _("estudiantes y practicantes") }}</strong> {{ _("de medicina en formación.") }}</p>
+          <ul class="role-list">
+            <li><i class="fa-solid fa-user-injured"></i> {{ _("Simulación de casos clínicos por etapas") }}</li>
+            <li><i class="fa-solid fa-comment-medical"></i> {{ _("Retroalimentación de tus decisiones") }}</li>
+            <li><i class="fa-solid fa-clipboard-question"></i> {{ _("Pretest y postest (agudo y crónico)") }}</li>
+            <li><i class="fa-solid fa-people-group"></i> {{ _("Banco colaborativo de preguntas") }}</li>
+          </ul>
+          <a class="button is-clinical is-rounded is-fullwidth" href="/practicante">
+            <span>{{ _("Entrar como practicante") }}</span><span class="icon"><i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+        </article>
+      </div>
+
+      <div class="column is-12-mobile is-4-desktop">
+        <article class="glass-card role-card role-info">
+          <div class="role-mascot">{{ ui.renito("kidney_love", _("Kidney Renito abrazando un corazón")) }}</div>
+          <span class="role-tag"><i class="fa-solid fa-book-medical"></i> {{ _("Kidney Renito") }}</span>
+          <h3 class="title is-4">{{ _("Nefritis intersticial") }}</h3>
+          <p class="role-for">{{ _("Para") }} <strong>{{ _("cualquier persona") }}</strong> {{ _("que quiera entender la enfermedad.") }}</p>
+          <ul class="role-list">
+            <li><i class="fa-solid fa-circle-question"></i> {{ _("Qué es y cómo afecta al riñón") }}</li>
+            <li><i class="fa-solid fa-pills"></i> {{ _("Causas, síntomas y diagnóstico") }}</li>
+            <li><i class="fa-solid fa-kit-medical"></i> {{ _("Tratamiento y complicaciones") }}</li>
+            <li><i class="fa-solid fa-hand-pointer"></i> {{ _("Riñón interactivo: sano vs. afectado") }}</li>
+          </ul>
+          <a class="button is-navy is-rounded is-fullwidth" href="/nefritis-intersticial">
+            <span>{{ _("Conocer la enfermedad") }}</span><span class="icon"><i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="glass-card home-notice">
+      {{ ui.renito("dr_thinking", _("Dr. Renito pensativo"), "notice-mascot") }}
+      <div>
+        <h2 class="title is-5 mb-2">{{ _("Un espacio para aprender, no para diagnosticar") }}</h2>
+        <p>{{ _("La información de NefroAprende es educativa. Las decisiones sobre tu tratamiento y tu alimentación siempre se toman con tu nefrólogo o nutricionista, según tus exámenes y tu evolución.") }}</p>
+        <p class="mt-2 has-text-weight-semibold urgent-line"><i class="fa-solid fa-truck-medical"></i> {{ _("Si casi no orinas, tienes palpitaciones, debilidad intensa o mucha hinchazón, acude a urgencias.") }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
