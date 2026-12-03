@@ -419,4 +419,26 @@ PATTERNS = [
 ]
 
 
-EN = {**CONTENT, **SEED, **ENUMS, **MESSAGES, **UI}
+EXTRA = {
+    'Anota tus dudas y llévalas organizadas a tu próxima cita.': 'Write down your questions and bring them organized to your next appointment.',
+    'Volver al módulo practicante': 'Back to the practitioner module',
+    'preguntas': 'questions',
+    'pendientes': 'pending',
+    'resueltas': 'resolved',
+    'entender': 'understand',
+    'organizar': 'organize',
+    'Causas': 'Causes',
+    'Checklist': 'Checklist',
+    'Complicación aguda': 'Acute complication',
+    'Complicación crónica': 'Chronic complication',
+    'Esquemas': 'Diagrams',
+    'Origen': 'Origin',
+    'Preguntas': 'Questions',
+    'Tratamiento': 'Treatment',
+    '¿Por dónde empezamos?': 'Where shall we start?',
+    'etapas': 'stages',
+    'En cada una elige la mejor decisión. La retroalimentación aparece al finalizar.': 'At each one, choose the best decision. Feedback appears at the end.',
+}
+
+
+EN = {**CONTENT, **SEED, **ENUMS, **MESSAGES, **UI, **EXTRA}

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, File, HTTPException, UploadFile, status
 
+from data import i18n
 from data.db import SessionDep
 from data.db.operations import dietary_notes as ops
 from data.db.operations.errors import NotFoundError
@@ -14,14 +15,14 @@ router = APIRouter()
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=Confirmation[DietaryNoteRead])
 def create_note(note: DietaryNoteCreate, session: SessionDep, owner: OwnerDep):
     created = ops.create_note(session, note, owner)
-    return {"message": "Nota creada para tu próxima consulta", "data": created}
+    return {"message": i18n.t("Nota creada para tu próxima consulta"), "data": created}
 
 
 @router.get("/", response_model=list[DietaryNoteRead])
 def list_notes(session: SessionDep, owner: OwnerDep, note_status: NoteStatus | None = None):
     notes = ops.list_notes(session, owner, note_status)
     if not notes:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No hay notas registradas")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=i18n.t("No hay notas registradas"))
     return notes
 
 
@@ -39,7 +40,7 @@ def update_note(note_id: int, changes: DietaryNoteUpdate, session: SessionDep, o
         updated = ops.update_note(session, note_id, changes, owner)
     except NotFoundError as exc:
         raise to_http(exc) from exc
-    return {"message": "Nota actualizada", "data": updated}
+    return {"message": i18n.t("Nota actualizada"), "data": updated}
 
 
 @router.delete("/{note_id}", response_model=Confirmation[DietaryNoteRead])
@@ -48,7 +49,7 @@ def delete_note(note_id: int, session: SessionDep, owner: OwnerDep):
         deleted = ops.delete_note(session, note_id, owner)
     except NotFoundError as exc:
         raise to_http(exc) from exc
-    return {"message": "Nota eliminada", "data": deleted}
+    return {"message": i18n.t("Nota eliminada"), "data": deleted}
 
 
 @router.post("/{note_id}/image", response_model=Confirmation[DietaryNoteRead])
@@ -60,5 +61,5 @@ async def upload_note_image(note_id: int, session: SessionDep, owner: OwnerDep, 
     except NotFoundError as exc:
         raise to_http(exc) from exc
     except StorageError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-    return {"message": "Imagen adjuntada", "data": updated}
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=i18n.t(str(exc))) from exc
+    return {"message": i18n.t("Imagen adjuntada"), "data": updated}
