@@ -1,4 +1,4 @@
-from sqlmodel import Session, col, select
+from sqlmodel import Session, col, or_, select
 
 from data.db.operations.errors import ForbiddenError, NotFoundError
 from enums import QuizSet
@@ -7,8 +7,11 @@ from models import AnswerResult, EvaluationResult, Question, QuestionCreate, Que
 ORDER = [QuizSet.PRE_ACUTE, QuizSet.POST_ACUTE, QuizSet.PRE_CHRONIC, QuizSet.POST_CHRONIC, QuizSet.COLLABORATIVE]
 
 
-def list_questions(session: Session, quiz_set: QuizSet | None = None) -> list[Question]:
-    stmt = select(Question)
+def list_questions(session: Session, quiz_set: QuizSet | None = None, owner: str | None = None) -> list[Question]:
+    visible = col(Question.approved)
+    if owner:
+        visible = or_(col(Question.approved), Question.owner_token == owner)
+    stmt = select(Question).where(visible)
     if quiz_set:
         stmt = stmt.where(Question.quiz_set == quiz_set)
     stmt = stmt.order_by(col(Question.is_seed).desc(), col(Question.id))
@@ -17,9 +20,23 @@ def list_questions(session: Session, quiz_set: QuizSet | None = None) -> list[Qu
 
 def summary(session: Session) -> dict[str, int]:
     counts = {s.value: 0 for s in ORDER}
-    for q in session.exec(select(Question)).all():
+    for q in session.exec(select(Question).where(col(Question.approved))).all():
         counts[q.quiz_set.value] += 1
     return counts
+
+
+def pending_questions(session: Session) -> list[Question]:
+    stmt = select(Question).where(col(Question.approved).is_(False)).order_by(col(Question.created_at))
+    return list(session.exec(stmt).all())
+
+
+def published_contributions(session: Session) -> list[Question]:
+    stmt = (
+        select(Question)
+        .where(col(Question.approved), col(Question.is_seed).is_(False))
+        .order_by(col(Question.created_at).desc())
+    )
+    return list(session.exec(stmt).all())
 
 
 def get_question(session: Session, question_id: int) -> Question:
@@ -46,7 +63,8 @@ def can_edit(question: Question, owner: str | None) -> bool:
 
 def create_question(session: Session, data: QuestionCreate, owner: str | None) -> Question:
     question = Question.model_validate(
-        data, update={"owner_token": owner, "is_seed": False, "quiz_set": QuizSet.COLLABORATIVE}
+        data,
+        update={"owner_token": owner, "is_seed": False, "approved": False, "quiz_set": QuizSet.COLLABORATIVE},
     )
     session.add(question)
     session.commit()
@@ -59,6 +77,7 @@ def update_question(session: Session, question_id: int, data: QuestionUpdate, ow
     _editable(question, owner)
     changes = {k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None or k == "author"}
     question.sqlmodel_update(changes)
+    question.approved = False
     question.updated_at = utcnow()
     session.add(question)
     session.commit()
@@ -73,6 +92,23 @@ def delete_question(session: Session, question_id: int, owner: str | None) -> Qu
     session.delete(question)
     session.commit()
     return snapshot
+
+
+def approve_question(session: Session, question_id: int) -> Question:
+    question = get_question(session, question_id)
+    question.approved = True
+    session.add(question)
+    session.commit()
+    session.refresh(question)
+    return question
+
+
+def moderate_delete(session: Session, question_id: int) -> None:
+    question = get_question(session, question_id)
+    if question.is_seed:
+        raise ForbiddenError("Las preguntas base del equipo NefroAprende no se pueden modificar.")
+    session.delete(question)
+    session.commit()
 
 
 def score_message(pct: int) -> str:

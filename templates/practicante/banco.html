@@ -43,6 +43,7 @@
               <div class="tags mb-0">
                 <span class="tag is-rounded {{ 'is-success' if q.quiz_set.value == 'colaborativa' else 'is-info' }} is-light">{{ _(q.quiz_set.label) }}</span>
                 {% if q.id in editable %}<span class="tag is-rounded is-primary is-light"><i class="fa-solid fa-user-pen mr-1"></i> {{ _("Tu aporte") }}</span>{% endif %}
+                {% if not q.approved %}<span class="tag is-rounded is-warning is-light"><i class="fa-solid fa-hourglass-half mr-1"></i> {{ _("En revisión") }}</span>{% endif %}
               </div>
               <span class="is-size-7 muted">{% if q.author %}<i class="fa-solid fa-user"></i> {{ q.author }} · {% endif %}{{ q.created_at|datefmt }}</span>
             </header>

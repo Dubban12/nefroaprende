@@ -5,6 +5,7 @@ from typing import Annotated, Iterator
 
 from dotenv import load_dotenv
 from fastapi import Depends
+from sqlalchemy import inspect, text
 from sqlmodel import Session, SQLModel, create_engine
 
 load_dotenv()
@@ -41,6 +42,18 @@ engine = create_engine(
 _initialized = False
 
 
+def _migrate() -> None:
+    columns = {column["name"] for column in inspect(engine).get_columns("question_bank")}
+    if "approved" in columns:
+        return
+    exists = "" if IS_SQLITE else "IF NOT EXISTS "
+    try:
+        with engine.begin() as conn:
+            conn.execute(text(f"ALTER TABLE question_bank ADD COLUMN {exists}approved BOOLEAN NOT NULL DEFAULT TRUE"))
+    except Exception:
+        logger.warning("No se pudo agregar la columna approved (puede que ya exista)")
+
+
 def init_db() -> None:
     global _initialized
     if _initialized:
@@ -49,6 +62,7 @@ def init_db() -> None:
     from data.db.seed import seed_database
 
     SQLModel.metadata.create_all(engine)
+    _migrate()
     with Session(engine) as session:
         seed_database(session)
     _initialized = True

@@ -2,7 +2,7 @@ from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import ValidationError
 
-from data import content, i18n
+from data import content, i18n, moderation
 from data.db import SessionDep
 from data.db.operations import clinical_cases as case_ops
 from data.db.operations import dietary_notes as note_ops
@@ -21,8 +21,10 @@ FLASH = {
     "nota_actualizada": ("success", "Nota actualizada."),
     "nota_eliminada": ("info", "Nota eliminada."),
     "nota_estado": ("success", "Estado de la nota actualizado."),
-    "pregunta_creada": ("success", "¡Gracias por aportar! Tu pregunta ya está en el banco colaborativo."),
-    "pregunta_actualizada": ("success", "Pregunta actualizada."),
+    "pregunta_creada": ("success", "¡Gracias por aportar! Tu pregunta quedó en revisión y aparecerá en el banco cuando sea aprobada."),
+    "pregunta_actualizada": ("success", "Pregunta actualizada. Volverá a aparecer en el banco cuando sea revisada."),
+    "pregunta_aprobada": ("success", "Pregunta aprobada y publicada en el banco."),
+    "pregunta_moderada": ("info", "Pregunta eliminada del banco."),
     "pregunta_eliminada": ("info", "Pregunta eliminada."),
     "no_encontrado": ("warning", "No encontramos ese elemento."),
     "no_permitido": ("warning", "Solo puedes modificar las preguntas que tú creaste."),
@@ -292,7 +294,7 @@ def quiz(request: Request, quiz_set: QuizSet, session: SessionDep):
 @router.get("/practicante/banco", response_class=HTMLResponse)
 def question_bank(request: Request, session: SessionDep, owner: OwnerDep, set: str | None = None):
     set_filter = QuizSet(set) if set in {s.value for s in QuizSet} else None
-    questions = question_ops.list_questions(session, set_filter)
+    questions = question_ops.list_questions(session, set_filter, owner)
     editable = {q.id for q in questions if question_ops.can_edit(q, owner)}
     return render(
         request,
@@ -418,3 +420,76 @@ def question_delete(question_id: int, session: SessionDep, owner: OwnerDep):
     except ForbiddenError:
         return redirect("/practicante/banco", "no_permitido")
     return redirect("/practicante/banco?set=colaborativa", "pregunta_eliminada")
+
+
+@router.get("/moderacion", response_class=HTMLResponse)
+def moderation_panel(request: Request, session: SessionDep):
+    admin = moderation.is_admin(request)
+    return render(
+        request,
+        "practicante/moderacion.html",
+        "practicante",
+        configured=bool(moderation.admin_key()),
+        is_admin=admin,
+        error=None,
+        pending=question_ops.pending_questions(session) if admin else [],
+        published=question_ops.published_contributions(session) if admin else [],
+    )
+
+
+@router.post("/moderacion/entrar", response_class=HTMLResponse)
+def moderation_login(request: Request, key: str = Form("")):
+    if not moderation.check_key(key):
+        return render(
+            request,
+            "practicante/moderacion.html",
+            "practicante",
+            401,
+            configured=bool(moderation.admin_key()),
+            is_admin=False,
+            error="Clave incorrecta.",
+            pending=[],
+            published=[],
+        )
+    response = redirect("/moderacion")
+    secure = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+    response.set_cookie(
+        moderation.ADMIN_COOKIE,
+        moderation.admin_token(),
+        max_age=60 * 60 * 8,
+        httponly=True,
+        samesite="lax",
+        secure=secure,
+    )
+    return response
+
+
+@router.post("/moderacion/salir")
+def moderation_logout():
+    response = redirect("/moderacion")
+    response.delete_cookie(moderation.ADMIN_COOKIE)
+    return response
+
+
+@router.post("/moderacion/{question_id}/aprobar")
+def moderation_approve(request: Request, question_id: int, session: SessionDep):
+    if not moderation.is_admin(request):
+        return redirect("/moderacion")
+    try:
+        question_ops.approve_question(session, question_id)
+    except NotFoundError:
+        return redirect("/moderacion", "no_encontrado")
+    return redirect("/moderacion", "pregunta_aprobada")
+
+
+@router.post("/moderacion/{question_id}/eliminar")
+def moderation_delete(request: Request, question_id: int, session: SessionDep):
+    if not moderation.is_admin(request):
+        return redirect("/moderacion")
+    try:
+        question_ops.moderate_delete(session, question_id)
+    except NotFoundError:
+        return redirect("/moderacion", "no_encontrado")
+    except ForbiddenError:
+        return redirect("/moderacion", "no_permitido")
+    return redirect("/moderacion", "pregunta_moderada")

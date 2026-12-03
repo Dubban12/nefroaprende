@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "practicante" %}
+{% block title %}{{ _("Moderación del banco") }}{% endblock %}
+
+{% macro question_card(q, approve) -%}
+  <article class="glass-card question-card">
+    <header class="note-head">
+      <div class="tags mb-0">
+        {% if approve %}
+          <span class="tag is-rounded is-warning is-light"><i class="fa-solid fa-hourglass-half mr-1"></i> {{ _("En revisión") }}</span>
+        {% else %}
+          <span class="tag is-rounded is-success is-light"><i class="fa-solid fa-circle-check mr-1"></i> {{ _("Publicada") }}</span>
+        {% endif %}
+      </div>
+      <span class="is-size-7 muted">{% if q.author %}<i class="fa-solid fa-user"></i> {{ q.author }} · {% endif %}{{ q.created_at|datefmt }}</span>
+    </header>
+    <h2 class="title is-6 mb-3">{{ q.statement }}</h2>
+    <ol class="bank-options" type="A">
+      {% for letter, text in q.options() %}<li><span class="opt-letter">{{ letter }}</span> {{ text }}</li>{% endfor %}
+    </ol>
+    <p class="mt-2"><strong>{{ _("Correcta:") }} {{ q.correct_option.value }}.</strong> {{ q.explanation }}</p>
+    <footer class="note-actions">
+      {% if approve %}
+        <form method="post" action="/moderacion/{{ q.id }}/aprobar" class="is-inline">
+          <button class="button is-small is-clinical is-rounded" type="submit"><span class="icon"><i class="fa-solid fa-check"></i></span><span>{{ _("Aprobar") }}</span></button>
+        </form>
+      {% endif %}
+      {{ ui.delete_form("/moderacion/" ~ q.id ~ "/eliminar", text=_("Se eliminará esta pregunta del banco colaborativo.")) }}
+    </footer>
+  </article>
+{%- endmacro %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container">
+    <nav class="breadcrumb is-small" aria-label="breadcrumbs">
+      <ul><li><a href="/practicante/banco">{{ _("Banco colaborativo") }}</a></li><li class="is-active"><a aria-current="page">{{ _("Moderación") }}</a></li></ul>
+    </nav>
+    <div class="page-head">
+      <div class="page-head-text">
+        {{ ui.renito("prof_reading", "", "page-head-mascot", lazy=False) }}
+        <div>
+          <p class="eyebrow">{{ _("Solo administradores") }}</p>
+          <h1 class="title is-2">{{ _("Moderación del banco") }}</h1>
+          <p class="muted">{{ _("Las preguntas nuevas o editadas solo aparecen en el banco después de que las apruebes.") }}</p>
+        </div>
+      </div>
+      {% if is_admin %}
+        <form method="post" action="/moderacion/salir">
+          <button class="button is-glass is-rounded" type="submit"><span class="icon"><i class="fa-solid fa-right-from-bracket"></i></span><span>{{ _("Cerrar sesión") }}</span></button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if not configured %}
+      <div class="notification is-warning is-light">{{ _("La moderación no está activa: falta configurar la variable ADMIN_KEY.") }}</div>
+    {% elif not is_admin %}
+      <div class="glass-card form-card form-container">
+        <form method="post" action="/moderacion/entrar">
+          <div class="field">
+            <label class="label" for="key">{{ _("Clave de administrador") }}</label>
+            <input class="input {{ 'is-danger' if error }}" type="password" id="key" name="key" required autocomplete="current-password">
+            {% if error %}<p class="help is-danger">{{ _(error) }}</p>{% endif %}
+          </div>
+          <button class="button is-clinical is-rounded" type="submit"><span class="icon"><i class="fa-solid fa-lock-open"></i></span><span>{{ _("Entrar") }}</span></button>
+        </form>
+      </div>
+    {% else %}
+      <h2 class="title is-4">{{ _("Pendientes de revisión") }} <span class="tag is-rounded is-warning is-light">{{ pending|length }}</span></h2>
+      {% if pending %}
+        <div class="question-list mb-6">{% for q in pending %}{{ question_card(q, True) }}{% endfor %}</div>
+      {% else %}
+        <p class="muted mb-6">{{ _("No hay preguntas pendientes.") }}</p>
+      {% endif %}
+
+      <h2 class="title is-4">{{ _("Publicadas por practicantes") }} <span class="tag is-rounded is-success is-light">{{ published|length }}</span></h2>
+      {% if published %}
+        <div class="question-list">{% for q in published %}{{ question_card(q, False) }}{% endfor %}</div>
+      {% else %}
+        <p class="muted">{{ _("Aún no hay aportes publicados.") }}</p>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -14,7 +14,7 @@ router = APIRouter()
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=Confirmation[QuestionRead])
 def create_question(question: QuestionCreate, session: SessionDep, owner: OwnerDep):
     created = ops.create_question(session, question, owner)
-    return {"message": i18n.t("¡Gracias! Tu pregunta se agregó al banco colaborativo"), "data": created}
+    return {"message": i18n.t("¡Gracias! Tu pregunta quedó en revisión y aparecerá en el banco cuando sea aprobada"), "data": created}
 
 
 @router.get("/", response_model=list[QuestionRead])

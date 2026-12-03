@@ -23,6 +23,7 @@ class Question(QuestionBase, table=True):
 
     id: int | None = Field(default=None, primary_key=True)
     is_seed: bool = Field(default=False, description="Pregunta base del equipo (no editable por usuarios)")
+    approved: bool = Field(default=True, description="Visible en el banco tras la revisión de un administrador")
     owner_token: str | None = Field(default=None, index=True, max_length=64)
     created_at: datetime = Field(default_factory=utcnow)
     updated_at: datetime = Field(default_factory=utcnow)
@@ -49,6 +50,7 @@ class QuestionUpdate(SQLModel):
 class QuestionRead(QuestionBase):
     id: int
     is_seed: bool
+    approved: bool = True
     created_at: datetime
     updated_at: datetime
 
