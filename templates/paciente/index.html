@@ -35,24 +35,9 @@
             <a class="button is-glass is-rounded" href="/paciente/notas/imprimir"><span class="icon"><i class="fa-solid fa-file-pdf"></i></span><span>{{ _("Resumen para mi cita") }}</span></a>
           </div>
         </div>
-        <div class="column is-5">
-          {% if recent %}
-            <p class="is-size-7 has-text-weight-bold mb-2 muted">{{ _("PRÓXIMAS DUDAS PARA TU CITA") }}</p>
-            <ul class="mini-notes">
-              {% for n in recent %}
-                <li class="mini-note">
-                  <span class="tag is-light is-rounded">{{ _(n.food_context.label) }}</span>
-                  <strong>{{ n.topic_or_food }}</strong>
-                  <span>{{ n.question_for_appointment|truncate(90) }}</span>
-                </li>
-              {% endfor %}
-            </ul>
-          {% else %}
-            <div class="has-text-centered">
-              {{ ui.renito("dr_wink", _("Dr. Renito guiñando el ojo"), "logbook-mascot") }}
-              <p class="muted">{{ _("Aún no tienes dudas pendientes. ¡Empieza con tu primera nota!") }}</p>
-            </div>
-          {% endif %}
+        <div class="column is-5 has-text-centered">
+          {{ ui.renito("dr_wink", _("Dr. Renito guiñando el ojo"), "logbook-mascot") }}
+          <p class="muted">{{ _("Anota tus dudas y llévalas organizadas a tu próxima cita.") }}</p>
         </div>
       </div>
     </div>
@@ -74,7 +59,6 @@
           <div data-tree-node aria-live="polite"></div>
           <div class="buttons mt-4">
             <button type="button" class="button is-small is-glass is-rounded" data-tree-back hidden><span class="icon"><i class="fa-solid fa-arrow-left"></i></span><span>{{ _("Atrás") }}</span></button>
-            <button type="button" class="button is-small is-glass is-rounded" data-tree-reset hidden><span class="icon"><i class="fa-solid fa-rotate-left"></i></span><span>{{ _("Empezar de nuevo") }}</span></button>
           </div>
         </div>
       </div>

@@ -25,7 +25,7 @@
         <div class="notification is-danger is-light"><i class="fa-solid fa-circle-exclamation"></i> {{ _("Revisa los campos marcados.") }}</div>
       {% endif %}
 
-      <form method="post" action="{{ '/paciente/notas/' ~ note.id ~ '/editar' if editing else '/paciente/notas' }}" enctype="multipart/form-data" novalidate>
+      <form method="post" action="{{ '/paciente/notas/' ~ note.id ~ '/editar' if editing else '/paciente/notas' }}" novalidate>
         <div class="columns">
           <div class="column is-7">
             <div class="field">
@@ -98,28 +98,6 @@
             </div>
           </div>
         {% endif %}
-
-        <div class="field mt-4">
-          <label class="label">{{ _("Foto de la etiqueta o del alimento") }} <span class="muted">{{ _("(opcional)") }}</span></label>
-          {% if storage_configured() %}
-            <div class="file has-name is-fullwidth is-rounded" data-file>
-              <label class="file-label">
-                <input class="file-input" type="file" name="image" accept="image/jpeg,image/png,image/webp">
-                <span class="file-cta"><span class="file-icon"><i class="fa-solid fa-camera"></i></span><span class="file-label">{{ _("Elegir imagen…") }}</span></span>
-                <span class="file-name" data-file-name>{{ _("JPG, PNG o WEBP · máx. 4 MB") }}</span>
-              </label>
-            </div>
-            {% if editing and note.image_url %}
-              <div class="current-image mt-3">
-                <img src="{{ note.image_url }}" alt="{{ _("Imagen actual") }}" loading="lazy">
-                <label class="checkbox"><input type="checkbox" name="remove_image" value="true"> {{ _("Quitar imagen actual") }}</label>
-              </div>
-            {% endif %}
-          {% else %}
-            <p class="help muted"><i class="fa-solid fa-circle-info"></i> {{ _("La subida de imágenes se habilita al configurar Supabase Storage.") }}</p>
-          {% endif %}
-          {{ ui.field_error(errors, "image") }}
-        </div>
 
         <div class="buttons is-right mt-5">
           <a class="button is-glass is-rounded" href="/paciente/notas">{{ _("Cancelar") }}</a>

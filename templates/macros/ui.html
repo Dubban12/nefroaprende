@@ -68,7 +68,6 @@
           <p class="eyebrow mb-1">{{ _("Complicación aguda") if kind == "aguda" else _("Complicación crónica") }}</p>
           <p class="modal-card-title" id="modal-{{ item.id }}-title">{{ _(item.title) }} <span class="technical">({{ _(item.technical) }})</span></p>
         </div>
-        <button class="delete" aria-label="{{ _("Cerrar") }}" data-modal-close></button>
       </header>
       <section class="modal-card-body">
         <div class="popup-block"><p class="popup-label"><i class="fa-solid fa-circle-info"></i> {{ _("Qué es") }}</p><p>{{ _(item.what) }}</p></div>
