@@ -19,6 +19,7 @@
         </div>
       </div>
       <div class="buttons">
+        <a class="button is-glass is-rounded" href="/practicante"><span class="icon"><i class="fa-solid fa-arrow-left"></i></span><span>{{ _("Volver al módulo practicante") }}</span></a>
         <a class="button is-clinical is-rounded" href="/practicante/banco/nueva"><span class="icon"><i class="fa-solid fa-plus"></i></span><span>{{ _("Crear pregunta") }}</span></a>
         <a class="button is-glass is-rounded" href="/practicante/quiz/colaborativa"><span class="icon"><i class="fa-solid fa-play"></i></span><span>{{ _("Practicar") }}</span></a>
       </div>
@@ -37,14 +38,15 @@
       <div class="question-list">
         {% for q in questions %}
           <article class="glass-card question-card">
+            {% if not q.is_seed %}
             <header class="note-head">
               <div class="tags mb-0">
                 <span class="tag is-rounded {{ 'is-success' if q.quiz_set.value == 'colaborativa' else 'is-info' }} is-light">{{ _(q.quiz_set.label) }}</span>
-                {% if q.is_seed %}<span class="tag is-rounded is-light"><i class="fa-solid fa-lock mr-1"></i> {{ _("Base del equipo") }}</span>{% endif %}
                 {% if q.id in editable %}<span class="tag is-rounded is-primary is-light"><i class="fa-solid fa-user-pen mr-1"></i> {{ _("Tu aporte") }}</span>{% endif %}
               </div>
               <span class="is-size-7 muted">{% if q.author %}<i class="fa-solid fa-user"></i> {{ q.author }} · {% endif %}{{ q.created_at|datefmt }}</span>
             </header>
+            {% endif %}
             <h2 class="title is-6 mb-3">{{ _(q.statement) }}</h2>
             <ol class="bank-options" type="A">
               {% for letter, text in q.options() %}<li><span class="opt-letter">{{ letter }}</span> {{ _(text) }}</li>{% endfor %}

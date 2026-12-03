@@ -16,7 +16,6 @@
     ("#casos", "fa-user-injured", _("Casos clínicos")),
     ("#quizzes", "fa-clipboard-question", _("Pretest / Postest")),
     ("#alto-rendimiento", "fa-bolt", _("Alto rendimiento")),
-    ("#esquemas", "fa-diagram-project", _("Esquemas")),
     ("#banco", "fa-people-group", _("Banco colaborativo")),
   ]) }}
 {% endcall %}
@@ -89,26 +88,6 @@
       <div class="tab-panel" id="hy-cronico" role="tabpanel" hidden>
         <div class="columns is-multiline">
           {% for item in c.HIGH_YIELD_CHRONIC %}<div class="column is-6-tablet is-4-desktop"><article class="glass-card hy-card"><h3 class="hy-title">{{ _(item.title) }}</h3><p>{{ _(item.text) }}</p></article></div>{% endfor %}
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section pt-0" id="esquemas">
-  <div class="container">
-    {{ ui.section_header(_("Esquemas"), _("Fisiopatología y progresión")) }}
-    <div class="columns">
-      <div class="column is-6">
-        <div class="glass-card h-100">
-          <h3 class="title is-6"><i class="fa-solid fa-bolt icon-left"></i> {{ _("Fisiopatología (agudo)") }}</h3>
-          {{ ui.flow(c.FLOW_ACUTE, "warning") }}
-        </div>
-      </div>
-      <div class="column is-6">
-        <div class="glass-card h-100">
-          <h3 class="title is-6"><i class="fa-solid fa-hourglass-end icon-left"></i> {{ _("Progresión a ERC (crónico)") }}</h3>
-          {{ ui.flow(c.FLOW_CHRONIC, "danger") }}
         </div>
       </div>
     </div>

@@ -432,7 +432,7 @@ DECISION_TREE = {
 HIGH_YIELD_ACUTE = [
     {
         "title": "Etiología",
-        "text": "Fármacos 60-70 % (beta-lactámicos, sulfonamidas, AINEs, IBP); infecciones 5-10 %; autoinmunes 10-15 % (Sjögren, sarcoidosis, IgG4, TINU).",
+        "text": "Fármacos 60-70 % (beta-lactámicos, sulfonamidas, antiinflamatorios no esteroideos o AINEs, inhibidores de la bomba de protones o IBP); infecciones 5-10 %; enfermedades autoinmunes 10-15 % (síndrome de Sjögren, sarcoidosis, enfermedad relacionada con IgG4 y síndrome de nefritis tubulointersticial con uveítis o TINU).",
     },
     {
         "title": "Fisiopatología",
@@ -440,11 +440,11 @@ HIGH_YIELD_ACUTE = [
     },
     {
         "title": "Clínica",
-        "text": "Inespecífica: malestar, náuseas, vómito, oliguria. Tríada fiebre + exantema + eosinofilia en menos del 10 %.",
+        "text": "Inespecífica: malestar, náuseas, vómito, poca orina (oliguria). La tríada fiebre + sarpullido (exantema) + eosinófilos altos (eosinofilia) aparece en menos del 10 %.",
     },
     {
         "title": "Complicaciones",
-        "text": "LRA (creatinina y urea elevadas, +/- oliguria); acidosis metabólica (puede preceder a la caída de TFG); hiperpotasemia con riesgo de arritmia; pérdida de fosfato; poliuria con deshidratación.",
+        "text": "Lesión renal aguda o LRA (creatinina y urea elevadas, con o sin poca orina); acidosis metabólica (puede aparecer antes de que baje la tasa de filtración glomerular o TFG); potasio alto (hiperpotasemia) con riesgo de arritmia; pérdida de fosfato; mucha orina (poliuria) con deshidratación.",
     },
     {
         "title": "Diagnóstico",
@@ -452,7 +452,7 @@ HIGH_YIELD_ACUTE = [
     },
     {
         "title": "Manejo",
-        "text": "Suspender fármaco, evitar nefrotóxicos, ajustar dosis a TFG, corregir electrolitos, corticoides si no mejora; hemodiálisis si hiperpotasemia, acidosis, sobrecarga o uremia.",
+        "text": "Suspender el fármaco, evitar sustancias tóxicas para el riñón, ajustar dosis según la tasa de filtración glomerular (TFG), corregir electrolitos, corticoides si no mejora; hemodiálisis si hay potasio alto, acidosis, sobrecarga de líquidos o uremia.",
     },
 ]
 
@@ -463,36 +463,18 @@ HIGH_YIELD_CHRONIC = [
     },
     {
         "title": "Complicaciones",
-        "text": "TFG baja persistente, creatinina elevada sostenida, alteración en concentración urinaria y equilibrio ácido-base, HTA, anemia, trastorno mineral y óseo.",
+        "text": "Tasa de filtración glomerular (TFG) baja persistente, creatinina elevada sostenida, alteración en la concentración de la orina y del equilibrio ácido-base, hipertensión arterial (HTA), anemia, trastorno mineral y óseo.",
     },
-    {"title": "Desenlace", "text": "ERC y, en casos graves, ERT con diálisis o trasplante."},
+    {"title": "Desenlace", "text": "Enfermedad renal crónica (ERC) y, en casos graves, enfermedad renal terminal (ERT) con diálisis o trasplante."},
     {
         "title": "Mal pronóstico",
-        "text": "Diagnóstico tardío, exposición prolongada, ERC previa, fibrosis significativa.",
+        "text": "Diagnóstico tardío, exposición prolongada al agente, enfermedad renal crónica (ERC) previa, fibrosis significativa.",
     },
     {
         "title": "Prevención secundaria",
-        "text": "Retirar agente; IECA/ARA II si HTA; estatinas si dislipidemia o alto riesgo CV; control de DM; hierro o AEE para anemia.",
+        "text": "Retirar el agente causal; inhibidores de la enzima convertidora de angiotensina (IECA) o antagonistas del receptor de angiotensina II (ARA II) si hay hipertensión; estatinas si hay colesterol alto o alto riesgo cardiovascular; control de la diabetes; hierro o agentes estimulantes de la eritropoyesis (AEE) para la anemia.",
     },
-    {"title": "Seguimiento", "text": "Creatinina, TFG, diuresis y electrolitos; ajustar fármacos de excreción renal."},
-]
-
-FLOW_ACUTE = [
-    "Fármaco / hapteno",
-    "Linfocito T activado",
-    "Citocinas y quimiocinas",
-    "Infiltrado: macrófagos y eosinófilos",
-    "Edema + tubulitis",
-    "TFG baja → LRA",
-]
-
-FLOW_CHRONIC = [
-    "Inflamación persistente",
-    "Daño tubular prolongado",
-    "Activación de fibroblastos",
-    "Fibrosis + atrofia tubular",
-    "TFG baja irreversible",
-    "ERC → ERT",
+    {"title": "Seguimiento", "text": "Creatinina, tasa de filtración glomerular (TFG), cantidad de orina y electrolitos; ajustar los fármacos que se eliminan por el riñón."},
 ]
 
 REFERENCES = [
