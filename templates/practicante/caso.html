@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "practicante" %}
+{% block title %}{{ _(case.title) }}{% endblock %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container form-container">
+    <nav class="breadcrumb is-small" aria-label="breadcrumbs">
+      <ul><li><a href="/practicante">{{ _("Módulo Practicante") }}</a></li><li><a href="/practicante#casos">{{ _("Casos clínicos") }}</a></li><li class="is-active"><a aria-current="page">{{ _(case.title) }}</a></li></ul>
+    </nav>
+
+    <div class="glass-card sim" data-case-sim data-case-id="{{ case.id }}"
+         data-mascot-high="{{ mascot('prof_aplus') }}" data-mascot-mid="{{ mascot('prof_idea') }}" data-mascot-low="{{ mascot('prof_crying') }}">
+      <script type="application/json" data-stages>{{ stages|tojson }}</script>
+
+      <div data-sim-intro>
+        <div class="form-head">
+          {{ ui.renito("prof_reading", _("Prof. Renito leyendo"), "form-mascot", lazy=False) }}
+          <div>
+            <div class="tags mb-1">
+              <span class="tag is-rounded {{ 'is-warning' if case.focus.value == 'agudo' else 'is-danger' }} is-light">{{ _(case.focus.label) }}</span>
+              <span class="tag is-rounded is-info is-light">{{ _(case.difficulty.label) }}</span>
+            </div>
+            <h1 class="title is-3 mb-2">{{ _(case.title) }}</h1>
+            <p class="case-profile"><i class="fa-solid fa-user"></i> {{ _(case.patient_profile) }}</p>
+          </div>
+        </div>
+        <p class="mb-4">{{ _(case.summary) }}</p>
+        <div class="glass-inset mb-5">
+          <p><i class="fa-solid fa-circle-info icon-left"></i> {{ _("Avanzarás por") }} <strong>{{ stages|length }} {{ _("etapas") }}</strong>. {{ _("En cada una elige la mejor decisión. La retroalimentación aparece al finalizar.") }}</p>
+        </div>
+        <button class="button is-clinical is-rounded is-medium" type="button" data-sim-start {% if not stages %}disabled{% endif %}>
+          <span class="icon"><i class="fa-solid fa-play"></i></span><span>{{ _("Comenzar caso") }}</span>
+        </button>
+      </div>
+
+      <div data-sim-stage hidden>
+        <div class="sim-progress">
+          <div class="sim-progress-head"><span data-sim-step></span><span class="tag is-rounded is-light" data-sim-type></span></div>
+          <progress class="progress is-small nf-progress" value="0" max="100" data-sim-bar></progress>
+        </div>
+        <div class="sim-narrative" data-sim-narrative></div>
+        <h2 class="title is-5 mt-4" data-sim-question></h2>
+        <div class="option-list" data-sim-options role="radiogroup"></div>
+        <div class="buttons is-right mt-4">
+          <button class="button is-clinical is-rounded" type="button" data-sim-next disabled><span>{{ _("Continuar") }}</span><span class="icon"><i class="fa-solid fa-arrow-right"></i></span></button>
+        </div>
+      </div>
+
+      <div data-sim-result hidden aria-live="polite">
+        <div class="result-head">
+          <img src="" alt="" class="result-mascot" data-result-mascot>
+          <div>
+            <p class="eyebrow">{{ _("Retroalimentación del caso") }}</p>
+            <p class="result-score"><span data-result-score></span><small>%</small></p>
+            <p class="has-text-weight-bold" data-result-message></p>
+            <p class="muted" data-result-detail></p>
+          </div>
+        </div>
+        <ol class="feedback-list" data-result-list></ol>
+        <div class="buttons mt-5">
+          <a class="button is-glass is-rounded" href="/practicante/casos/{{ case.id }}"><span class="icon"><i class="fa-solid fa-rotate-left"></i></span><span>{{ _("Repetir caso") }}</span></a>
+          <a class="button is-glass is-rounded" href="/practicante#casos">{{ _("Otros casos") }}</a>
+          <a class="button is-medical is-rounded" href="/nefritis-intersticial"><span>{{ _("¿Quieres saber más?") }}</span><span class="icon"><i class="fa-solid fa-arrow-right"></i></span></a>
+        </div>
+      </div>
+      <p class="help is-danger mt-3" data-sim-error hidden></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
