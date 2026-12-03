@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% set module = "info" %}
+{% block title %}{{ _("Recursos") }}{% endblock %}
+
+{% set resources = [
+  ("/nefritis-intersticial", "fa-book-medical", _("Guía de la enfermedad"), _("Qué es, causas, síntomas, diagnóstico y tratamiento."), "info"),
+  ("/nefritis-intersticial#rinon-interactivo", "fa-hand-pointer", _("Riñón interactivo"), _("Explora la anatomía y compara riñón sano vs. afectado."), "info"),
+  ("/paciente#arbol", "fa-diagram-project", _("Árbol de decisiones"), _("Orientación educativa para situaciones del día a día."), "paciente"),
+  ("/paciente#checklist", "fa-list-check", _("Checklist de síntomas"), _("Organiza lo que sientes para comentarlo en consulta."), "paciente"),
+  ("/paciente/notas", "fa-book-open", _("Bitácora alimentaria"), _("Anota alimentos, etiquetas y preguntas para tu cita."), "paciente"),
+  ("/paciente/notas/imprimir", "fa-file-pdf", _("Resumen para tu cita"), _("Imprime o guarda en PDF tus dudas pendientes."), "paciente"),
+  ("/practicante#casos", "fa-user-injured", _("Casos clínicos"), _("Simulaciones por etapas con retroalimentación."), "practicante"),
+  ("/practicante#quizzes", "fa-clipboard-question", _("Pretest y postest"), _("Mide tu avance en enfermedad aguda y crónica."), "practicante"),
+  ("/practicante/banco", "fa-people-group", _("Banco colaborativo"), _("Crea y consulta preguntas con tus compañeros."), "practicante"),
+  ("/docs", "fa-code", _("Documentación de la API"), _("Prueba los endpoints CRUD de NefroAprende."), "info"),
+] %}
+
+{% block content %}
+{% call ui.module_hero("info", _("Material de apoyo"), _("Recursos"), _("Todo el material de NefroAprende en un solo lugar: información general, herramientas para pacientes y recursos de estudio para practicantes."), "kidney_love", _("Kidney Renito con un corazón")) %}{% endcall %}
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="columns is-multiline">
+      {% for href, icon, title, text, mod in resources %}
+        <div class="column is-6-tablet is-4-desktop">
+          <a class="glass-card resource-card mod-{{ mod }}" href="{{ href }}">
+            <span class="info-icon"><i class="fa-solid {{ icon }}"></i></span>
+            <span><strong>{{ title }}</strong><span>{{ text }}</span></span>
+            <i class="fa-solid fa-arrow-right quick-arrow" aria-hidden="true"></i>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="columns">
+      <div class="column is-6">
+        <div class="glass-card urgent-card h-100">
+          <h2 class="title is-5"><i class="fa-solid fa-truck-medical icon-left"></i> {{ _("¿Cuándo ir a urgencias?") }}</h2>
+          <ul class="check-list is-danger">{% for s in c.URGENT_SIGNS %}<li>{{ s }}</li>{% endfor %}</ul>
+        </div>
+      </div>
+      <div class="column is-6">
+        <div class="glass-card h-100">
+          <h2 class="title is-5"><i class="fa-solid fa-book icon-left"></i> {{ _("Referencias base") }}</h2>
+          <ul class="ref-list">{% for r in c.REFERENCES %}<li>{{ r }}</li>{% endfor %}</ul>
+          <p class="is-size-7 muted mt-3">{{ _("El contenido está redactado en lenguaje sencillo a partir del marco teórico del equipo COIL.") }}</p>
+        </div>
+      </div>
+    </div>
+    {{ ui.disclaimer() }}
+  </div>
+</section>
+{% endblock %}
